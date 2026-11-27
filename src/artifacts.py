@@ -8,10 +8,11 @@ import math
 import os
 import platform
 import subprocess
+import tempfile
 from copy import deepcopy
 from importlib import metadata
 from numbers import Integral, Real
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 
 import torch
@@ -142,6 +143,30 @@ def atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
             temporary.unlink()
 
 
+def publish_run_artifact(path: Path, payload: dict[str, Any]) -> None:
+    """Atomically publish one validated canonical run, never replacing a target."""
+    validate_artifact(payload)
+    path = Path(path)
+    if path.name != f"{payload['run_id']}.json":
+        raise ValueError("canonical run artifact filename must match its run_id")
+    encoded = json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{path.name}.", suffix=".tmp", dir=path.parent
+    )
+    temporary = Path(temporary_name)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(encoded)
+            handle.flush()
+            os.fsync(handle.fileno())
+        # Unlike os.replace, exclusive linking arbitrates concurrent producers:
+        # exactly one can publish, and readers only see complete bytes.
+        os.link(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def read_artifact(path: str | Path) -> dict[str, Any]:
     """Read and validate one artifact, rejecting malformed JSON or schemas."""
     artifact_path = Path(path)
@@ -193,6 +218,50 @@ def _integer(value: Any, context: str, *, minimum: int = 0) -> int:
     if not isinstance(value, Integral) or isinstance(value, bool) or int(value) < minimum:
         raise ValueError(f"artifact {context} must be an integer >= {minimum}")
     return int(value)
+
+
+def _checkpoint_paths_agree(configured: str, recorded: str) -> bool:
+    """Compare origin paths lexically, without resolving them in a new checkout.
+
+    Relative configuration paths are rooted at the producing checkout, whose
+    location was not recorded separately in protocol v2. Their component suffix
+    can be verified against the recorded absolute origin. The independently
+    required checkpoint digest remains the identity of the model weights.
+    """
+    configured_windows = PureWindowsPath(configured)
+    recorded_windows = PureWindowsPath(recorded)
+    configured_posix = PurePosixPath(configured)
+    recorded_posix = PurePosixPath(recorded)
+    if any(
+        ".." in path.parts
+        for path in (
+            configured_windows, recorded_windows, configured_posix, recorded_posix
+        )
+    ):
+        return False
+    if configured_windows.is_absolute():
+        return recorded_windows.is_absolute() and configured_windows == recorded_windows
+    if configured_posix.is_absolute():
+        return (
+            not recorded_windows.drive
+            and recorded_posix.is_absolute()
+            and configured_posix == recorded_posix
+        )
+    # Drive-relative and root-relative Windows paths have an implicit origin
+    # and cannot be reconstructed safely from a saved artifact.
+    if configured_windows.drive or configured_windows.root or not configured_posix.parts:
+        return False
+    if recorded_windows.is_absolute():
+        suffix = recorded_windows.parts[-len(configured_windows.parts):]
+        return PureWindowsPath(*suffix) == configured_windows
+    if recorded_posix.is_absolute():
+        suffix = recorded_posix.parts[-len(configured_posix.parts):]
+        return suffix == configured_posix.parts
+    if recorded_windows.drive or recorded_windows.root:
+        return False
+    if "\\" in configured or "\\" in recorded:
+        return configured_windows == recorded_windows
+    return configured_posix == recorded_posix
 
 
 def validate_artifact(payload: dict[str, Any]) -> None:
@@ -283,10 +352,9 @@ def validate_artifact(payload: dict[str, Any]) -> None:
     ):
         raise ValueError("artifact embedding framework requires checkpoint provenance")
     representation = source_config["representation"]
-    configured_checkpoint = str(Path(representation["checkpoint_path"]).resolve())
     if (
         checkpoint_path is not None
-        and str(Path(checkpoint_path).resolve()) != configured_checkpoint
+        and not _checkpoint_paths_agree(representation["checkpoint_path"], checkpoint_path)
     ):
         raise ValueError("artifact checkpoint_path disagrees with effective configuration")
     if checkpoint_digest is not None and checkpoint_digest != representation["weights_sha256"]:
@@ -551,6 +619,7 @@ def collect_environment(
         "huggingface-hub",
         "numpy",
         "pandas",
+        "pillow",
         "safetensors",
         "scikit-learn",
         "scipy",

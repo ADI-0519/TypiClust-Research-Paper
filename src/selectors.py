@@ -7,6 +7,9 @@ from sklearn.neighbors import NearestNeighbors
 
 from .typicality import compute_cluster_aware_scores, compute_typicality_scores
 
+# Computational chunking only: radius candidates and purity policy are unchanged.
+_PROBCOVER_QUERY_BATCH_SIZE = 128
+
 
 def random_selector(num_samples: int, budget: int, rng: np.random.Generator) -> np.ndarray:
     """Randomly sample unique pool indices for the query batch."""
@@ -91,6 +94,127 @@ def _cosine_similarity_matrix(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return a_n @ b_n.T
 
 
+def _typical_candidate_sets(
+    embeddings: np.ndarray,
+    cluster_labels: np.ndarray,
+    selected_cluster_ids: list[int],
+    pool_indices: np.ndarray,
+    knn_k: int,
+    *,
+    candidates_per_cluster: int,
+    min_cluster_size: int,
+    rng: np.random.Generator,
+) -> tuple[list[np.ndarray], list[int], list[int]]:
+    """Build the shared density-constrained candidate sets without labels."""
+    pool_set = set(pool_indices.tolist())
+    candidate_sets: list[np.ndarray] = []
+    valid_clusters: list[int] = []
+    current: list[int] = []
+
+    for cluster_id in selected_cluster_ids:
+        members = np.where(cluster_labels == cluster_id)[0]
+        if len(members) == 0:
+            continue
+        candidate_members = np.array([idx for idx in members if idx in pool_set], dtype=int)
+        if len(candidate_members) == 0:
+            continue
+
+        if len(members) < min_cluster_size:
+            candidates = np.array([int(rng.choice(candidate_members))], dtype=int)
+        else:
+            cluster_emb = embeddings[members]
+            scores = compute_typicality_scores(cluster_emb, knn_k)
+            member_to_local = {m: i for i, m in enumerate(members.tolist())}
+            candidate_locals = np.array(
+                [member_to_local[m] for m in candidate_members.tolist()], dtype=int
+            )
+            ranking = np.argsort(-scores[candidate_locals], kind="stable")
+            ranked = candidate_members[ranking]
+            keep = max(1, min(candidates_per_cluster, len(ranked)))
+            candidates = ranked[:keep].astype(int)
+
+        candidate_sets.append(candidates)
+        valid_clusters.append(cluster_id)
+        current.append(int(candidates[0]))
+
+    return candidate_sets, valid_clusters, current
+
+
+def tpc_centroid_selector(
+    embeddings: np.ndarray,
+    cluster_labels: np.ndarray,
+    centroids: np.ndarray,
+    selected_cluster_ids: list[int],
+    pool_indices: np.ndarray,
+    knn_k: int,
+    *,
+    candidates_per_cluster: int,
+    min_cluster_size: int,
+    rng: np.random.Generator,
+) -> np.ndarray:
+    """Select the own-centroid cosine maximizer from CCFL's exact candidates.
+
+    This is a mechanistic control: it cannot exchange coverage between clusters.
+    Exact cosine ties retain the shared stable typicality ranking, while small
+    clusters use CCFL's single random fallback candidate.
+    """
+    values = _validated_embeddings(embeddings)
+    labels = np.asarray(cluster_labels)
+    centroid_values = np.asarray(centroids)
+    if labels.ndim != 1 or len(labels) != len(values):
+        raise ValueError("cluster_labels must contain one label per embedding")
+    if not np.issubdtype(labels.dtype, np.integer):
+        raise ValueError("cluster_labels must contain integers")
+    if (
+        centroid_values.ndim != 2
+        or centroid_values.shape[1] != values.shape[1]
+        or not np.isfinite(centroid_values).all()
+    ):
+        raise ValueError("centroids must be a finite matrix matching embedding dimensions")
+    pool, _ = _validated_index_sets(
+        num_samples=len(values),
+        pool_indices=pool_indices,
+        labeled_indices=np.array([], dtype=int),
+    )
+    if not selected_cluster_ids or len(set(selected_cluster_ids)) != len(selected_cluster_ids):
+        raise ValueError("selected_cluster_ids must be non-empty and unique")
+    if any(
+        not isinstance(cluster_id, Integral)
+        or isinstance(cluster_id, (bool, np.bool_))
+        or cluster_id < 0
+        or cluster_id >= len(centroid_values)
+        for cluster_id in selected_cluster_ids
+    ):
+        raise ValueError("selected_cluster_ids contain an invalid cluster")
+    for value, name in (
+        (knn_k, "knn_k"),
+        (candidates_per_cluster, "candidates_per_cluster"),
+        (min_cluster_size, "min_cluster_size"),
+    ):
+        if not isinstance(value, Integral) or isinstance(value, (bool, np.bool_)) or value <= 0:
+            raise ValueError(f"{name} must be a positive integer")
+    if not isinstance(rng, np.random.Generator):
+        raise ValueError("rng must be an explicit numpy Generator")
+
+    candidate_sets, valid_clusters, _ = _typical_candidate_sets(
+        values,
+        labels,
+        selected_cluster_ids,
+        pool,
+        knn_k,
+        candidates_per_cluster=candidates_per_cluster,
+        min_cluster_size=min_cluster_size,
+        rng=rng,
+    )
+    selected = []
+    for candidates, cluster_id in zip(candidate_sets, valid_clusters):
+        similarities = _cosine_similarity_matrix(
+            centroid_values[[cluster_id]], values[candidates]
+        )[0]
+        selected.append(int(candidates[int(np.argmax(similarities))]))
+    return np.asarray(selected, dtype=int)
+
+
 def tpcrp_ccfl_selector(
     embeddings: np.ndarray,
     cluster_labels: np.ndarray,
@@ -166,36 +290,16 @@ def tpcrp_ccfl_selector(
     if not isinstance(rng, np.random.Generator):
         raise ValueError("rng must be an explicit numpy Generator")
 
-    pool_set = set(pool.tolist())
-    candidate_sets: list[np.ndarray] = []
-    valid_clusters: list[int] = []
-    current: list[int] = []
-
-    for cluster_id in selected_cluster_ids:
-        members = np.where(cluster_labels == cluster_id)[0]
-        if len(members) == 0:
-            continue
-        candidate_members = np.array([idx for idx in members if idx in pool_set], dtype=int)
-        if len(candidate_members) == 0:
-            continue
-
-        if len(members) < min_cluster_size:
-            candidates = np.array([int(rng.choice(candidate_members))], dtype=int)
-        else:
-            cluster_emb = embeddings[members]
-            scores = compute_typicality_scores(cluster_emb, knn_k)
-            member_to_local = {m: i for i, m in enumerate(members.tolist())}
-            candidate_locals = np.array(
-                [member_to_local[m] for m in candidate_members.tolist()], dtype=int
-            )
-            ranking = np.argsort(-scores[candidate_locals], kind="stable")
-            ranked = candidate_members[ranking]
-            keep = max(1, min(candidates_per_cluster, len(ranked)))
-            candidates = ranked[:keep].astype(int)
-
-        candidate_sets.append(candidates)
-        valid_clusters.append(cluster_id)
-        current.append(int(candidates[0]))
+    candidate_sets, valid_clusters, current = _typical_candidate_sets(
+        embeddings,
+        cluster_labels,
+        selected_cluster_ids,
+        pool,
+        knn_k,
+        candidates_per_cluster=candidates_per_cluster,
+        min_cluster_size=min_cluster_size,
+        rng=rng,
+    )
 
     if not current:
         return np.array([], dtype=int)
@@ -416,20 +520,25 @@ def probcover_purity(
         radius=float(radii[-1]),
         metric="euclidean",
     ).fit(values)
-    distances, indices = neighbors.radius_neighbors(
-        values,
-        return_distance=True,
-        sort_results=True,
-    )
-
     first_impure = np.full(len(values), np.inf, dtype=np.float64)
-    for center, (center_distances, center_indices) in enumerate(
-        zip(distances, indices, strict=True)
-    ):
-        different = labels[center_indices] != labels[center]
-        if np.any(different):
-            first_different = int(np.flatnonzero(different)[0])
-            first_impure[center] = float(center_distances[first_different])
+    for start in range(0, len(values), _PROBCOVER_QUERY_BATCH_SIZE):
+        # A maximum-radius query can contain almost the entire fitted pool.
+        # Bound materialized neighbour lists to a fixed number of query rows
+        # instead of retaining every pool-to-pool edge simultaneously.
+        distances, indices = neighbors.radius_neighbors(
+            values[start : start + _PROBCOVER_QUERY_BATCH_SIZE],
+            return_distance=True,
+            sort_results=True,
+        )
+        for offset, (center_distances, center_indices) in enumerate(
+            zip(distances, indices, strict=True)
+        ):
+            center = start + offset
+            different = labels[center_indices] != labels[center]
+            if np.any(different):
+                first_different = int(np.flatnonzero(different)[0])
+                first_impure[center] = float(center_distances[first_different])
+        del distances, indices
 
     return np.asarray(
         [np.mean(first_impure > radius) for radius in radii],

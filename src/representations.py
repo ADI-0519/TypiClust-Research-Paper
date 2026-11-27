@@ -13,7 +13,7 @@ import torch
 from torch import nn
 from torchvision import transforms
 
-from .artifacts import config_digest
+from .artifacts import _checkpoint_paths_agree, config_digest
 from .models import SimCLRModel
 from .protocol import PROTOCOL_VERSION
 
@@ -139,7 +139,9 @@ def _load_simclr_encoder(representation: dict[str, Any], device: torch.device) -
         manifest["manifest_version"] != 1
         or manifest["checkpoint_format_version"] != 2
         or manifest["checkpoint_sha256"] != expected_digest
-        or Path(str(manifest["checkpoint_path"])).resolve() != checkpoint_path.resolve()
+        or not _checkpoint_paths_agree(
+            str(representation["checkpoint_path"]), str(manifest["checkpoint_path"])
+        )
         or not isinstance(manifest["git_commit"], str)
         or not re.fullmatch(r"[0-9a-f]{40}", manifest["git_commit"])
         or not isinstance(manifest["training_config_sha256"], str)
@@ -193,6 +195,8 @@ def _load_simclr_encoder(representation: dict[str, Any], device: torch.device) -
 
 def _load_dinov2_encoder(representation: dict[str, Any], device: torch.device) -> nn.Module:
     checkpoint_path = Path(representation["checkpoint_path"])
+    if checkpoint_path.name != "model.safetensors":
+        raise ValueError("DINOv2 checkpoint filename must be model.safetensors")
     config_path = checkpoint_path.parent / "config.json"
     if not checkpoint_path.is_file():
         raise FileNotFoundError(f"required DINOv2 weights are missing: {checkpoint_path}")

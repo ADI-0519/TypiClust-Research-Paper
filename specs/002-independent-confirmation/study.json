@@ -1,0 +1,53 @@
+{
+  "schema": "typiclust-independent-confirmation-v1",
+  "study_id": "typiclust-fresh-seed-confirmation-2026-11-27",
+  "status": "prepared_not_executed",
+  "configs": [
+    "configs/study_fresh_simclr.yaml",
+    "configs/study_fresh_dinov2.yaml"
+  ],
+  "prior_exposed_seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ],
+  "replicate_seeds": [
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71
+  ],
+  "expected_replicates": 20,
+  "primary": {
+    "representation": "simclr",
+    "method_a": "tpcrp_ccfl",
+    "method_b": "tpcrp",
+    "cumulative_budget": 10,
+    "metric": "test_accuracy"
+  },
+  "stopping_rule": "complete_fixed_grid",
+  "uncertainty_scope": "Paired acquisition/training seed variation conditional on fixed CIFAR-10 train/test split, selected representation checkpoint, classifier and hardware/software environment. Excludes dataset, test-sample and representation-training uncertainty."
+}

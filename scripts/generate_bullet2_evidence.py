@@ -16,6 +16,7 @@ from scripts.aggregate_results import (
 )
 from src.artifacts import atomic_write_json, config_digest
 from src.statistics import pair_method_rows, paired_bootstrap_ci
+from src.study import require_complete_paired_cohort, seed_cohort_audit
 
 FULL_METHOD = "tpcrp_ccfl"
 BASELINE_METHOD = "tpcrp"
@@ -35,6 +36,7 @@ def _comparison(
     expected_seeds: list[int],
 ) -> dict[str, Any]:
     paired = pair_method_rows(rows, method_a=method_a, method_b=method_b)
+    require_complete_paired_cohort(paired, expected_seeds=expected_seeds)
     paired = paired.loc[paired["cumulative_budget"] == budget].copy()
     if paired.empty:
         raise ValueError(f"no {method_a}/{method_b} pairs exist at budget {budget}")
@@ -165,6 +167,7 @@ def _root_evidence(
         "artifact_root": str(root),
         "source_config_sha256": source_digest,
         "git_commit": environment["git_commit"],
+        "inference_qualification": seed_cohort_audit(expected_seeds),
         "representation": representation_evidence,
         "primary": primary,
         "ablations": ablations,
@@ -181,7 +184,7 @@ def generate_bullet2_evidence(
     dinov2_root: Path,
     output_path: Path,
 ) -> dict[str, Any]:
-    """Validate both confirmation grids and write a no-manual-arithmetic summary."""
+    """Validate both grids and qualify metric thresholds with seed independence."""
     simclr = _root_evidence(
         simclr_root,
         expected_backend="simclr",
@@ -194,7 +197,7 @@ def generate_bullet2_evidence(
     )
     if simclr["git_commit"] != dinov2["git_commit"]:
         raise ValueError("SimCLR and DINOv2 confirmations must use the same clean Git commit")
-    checks = {
+    metric_checks = {
         "simclr_ten_paired_seeds": (
             simclr["primary"]["replicate_count"] == CONFIRMATION_REPLICATES
         ),
@@ -211,6 +214,15 @@ def generate_bullet2_evidence(
             for result in simclr["ablations"].values()
         ),
     }
+    independence_checks = {
+        "simclr_disjoint_from_prior_exposure": simclr["inference_qualification"][
+            "independent_seed_cohort"
+        ],
+        "dinov2_disjoint_from_prior_exposure": dinov2["inference_qualification"][
+            "independent_seed_cohort"
+        ],
+    }
+    checks = {**metric_checks, **independence_checks}
     evidence = {
         "protocol_version": "2.0",
         "metric_definition": (
@@ -221,6 +233,18 @@ def generate_bullet2_evidence(
         "cv_metric_x_pp_display": f"{simclr['primary']['paired_improvement_pp']:.1f}",
         "simclr_confirmation": simclr,
         "dinov2_representation_validation": dinov2,
+        "metric_thresholds_met": all(metric_checks.values()),
+        "independent_confirmation_ready": all(independence_checks.values()),
+        "inference_status": (
+            "seed_disjointness_verified"
+            if all(independence_checks.values())
+            else "historical_descriptive"
+        ),
+        "inference_scope": (
+            "Paired seed intervals condition on the fixed dataset split and representation. "
+            "Threshold checks do not establish novelty, prospective registration or "
+            "generalisation. Previously exposed seeds cannot provide fresh confirmation."
+        ),
         "claim_checks": checks,
         "claim_ready": all(checks.values()),
     }
@@ -243,7 +267,8 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path("results/bullet2_evidence.json"),
+        default=Path("results/bullet2_evidence_qualified.json"),
+        help="Qualified evidence destination; preserves the historical bullet2_evidence.json snapshot.",
     )
     return parser.parse_args()
 

@@ -15,6 +15,7 @@ TEST_POLICY = "once_after_fixed_epochs"
 TYPICLUST_SELECTOR_FAMILY = frozenset(
     {
         "tpcrp",
+        "tpc_centroid",
         "tpcrp_ccfl",
         "ccfl_candidate_only",
         "ccfl_unweighted",

@@ -1,0 +1,381 @@
+{
+  "analysis_status": "descriptive_audit",
+  "artifact_manifest": [
+    {
+      "run_id": "v2.0-042d2cbc5dea14ca",
+      "sha256": "2e13e178cb43213058011ff9e76344a77d3fc023a8390a139cef22ddf4947a93"
+    },
+    {
+      "run_id": "v2.0-05900b6340ad699a",
+      "sha256": "ca9f758f593e38274bb62e76ed5ff6fe9609fcac6146a72354964ecddf7f329b"
+    },
+    {
+      "run_id": "v2.0-1da6cbb45854cbf6",
+      "sha256": "7b693679689f310855d62dba501e086e962986baa6319d12a1bef47530967084"
+    },
+    {
+      "run_id": "v2.0-2d4772666959aec5",
+      "sha256": "65d29dc40d15800a685d7a54cf0abbae9e0731eb0b4a69371ae728637289d6bf"
+    },
+    {
+      "run_id": "v2.0-3e25dd5576235c3e",
+      "sha256": "403f98448fa86e6d295a41169b3a9218a7badf41fff2315a65dfbb2012a0d625"
+    },
+    {
+      "run_id": "v2.0-424ff06ea4904eff",
+      "sha256": "b6c0cda6fd0affd80753cbbc49f29b35c9c4c8fcdbc3f1edd7556b1fcbf16c93"
+    },
+    {
+      "run_id": "v2.0-541b49ca7e4694d7",
+      "sha256": "17265248b3dc2a73bec3456770960ba490288af0eb285fe0ed53b907fd57d96c"
+    },
+    {
+      "run_id": "v2.0-5801f1a15a3f653d",
+      "sha256": "bd44c723fe0d3e2d7a55dc46deaab4e3a53ece4765ee05d7ce9a9e4ec1406bc9"
+    },
+    {
+      "run_id": "v2.0-5dd61b759355f798",
+      "sha256": "ae5c0c8d99bbb73478c7f1b3268815f7caf38c17be150aa1a4b9940bc9608156"
+    },
+    {
+      "run_id": "v2.0-67614146c28429dd",
+      "sha256": "105586b38489e71abbd320446083e7af78053fb09329f1c60e0fec2c8c1bd0c9"
+    },
+    {
+      "run_id": "v2.0-763abd24efe5e47c",
+      "sha256": "cc8601220a7885d1bddeb84abd4d8da429f489ee7e1622dcf3611575220b9c62"
+    },
+    {
+      "run_id": "v2.0-7b2ac7d65eb5d326",
+      "sha256": "91ff737f8cc926987e6a544417c092f7558b9ce8ece115e42a855d5560ce8650"
+    },
+    {
+      "run_id": "v2.0-9eb43d88dd9d6830",
+      "sha256": "f02c4d5af669cec609a4191251e6bce737beb9d261b58574cc1a2d50568b4775"
+    },
+    {
+      "run_id": "v2.0-aab755da949396dc",
+      "sha256": "5ec033a4ecf9099d78c646884e8802d4432c997e6e2c9d9abd134e245bca88a5"
+    },
+    {
+      "run_id": "v2.0-ab4b05850604d0f5",
+      "sha256": "97fca82a50b9fd6b86befdb841cddfcda00c004908e6665ee9a0aca11e2d3fbd"
+    },
+    {
+      "run_id": "v2.0-c4c84b2ad9ad1077",
+      "sha256": "1fc372f67d6641031ec7d07dfad103c61d88924ee7046f0637a0ec92052fb337"
+    },
+    {
+      "run_id": "v2.0-ca278d996a828768",
+      "sha256": "4cb1ec100ca01f588f376109990ba4f09d3a3c3f6ec625512579c22dada9f7e9"
+    },
+    {
+      "run_id": "v2.0-d2b0f943a608ddd3",
+      "sha256": "3d14bcb652fc675e0c6bbb2b4677594f8bc1871f26d5f51490520396c64836cf"
+    },
+    {
+      "run_id": "v2.0-d583903104c49317",
+      "sha256": "457d6c16d7034f426a92cdf5587b7244fb234eb005d64a4670f46cbf8635f178"
+    },
+    {
+      "run_id": "v2.0-f8c5d81262b44646",
+      "sha256": "315c456ae3439fa4083c6b91d2a56c90c5c2606e6505dc72980948be7cc8ed34"
+    }
+  ],
+  "artifact_root": "results\\protocol_v2_confirmation_dinov2",
+  "audit_schema_version": "1.0",
+  "cohort": {
+    "independent_seed_cohort": false,
+    "inference_status": "historical_descriptive",
+    "overlapping_seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51
+    ],
+    "prior_exposed_seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51
+    ],
+    "qualification": "Seed disjointness is necessary but does not establish prospective registration, independence of datasets or representations, or generalisation. All previously inspected outcomes must be recorded as prior exposure.",
+    "replicate_seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51
+    ],
+    "unexposed_seeds": []
+  },
+  "environment": {
+    "checkpoint_path": "C:\\Users\\adirj\\OneDrive\\Documents\\GitHub\\Machine-Learning-KCL-CW2\\results\\checkpoints\\dinov2-small\\model.safetensors",
+    "checkpoint_sha256": "ae1e99fcefd534ed978cdeb8326f08030c96e28b7a81ffcbc98a857c84d14be1",
+    "cublas_workspace_config": ":4096:8",
+    "cuda_runtime": "12.8",
+    "deterministic_algorithms": true,
+    "device": "cuda:NVIDIA GeForce RTX 3060 Laptop GPU",
+    "git_commit": "6de435c9f7e6689a2e98d0ce756a7592b162d0d5",
+    "git_dirty": false,
+    "packages": {
+      "huggingface-hub": "0.36.2",
+      "numpy": "2.4.6",
+      "pandas": "3.0.5",
+      "safetensors": "0.8.0",
+      "scikit-learn": "1.9.0",
+      "scipy": "1.17.1",
+      "torch": "2.8.0+cu128",
+      "torchvision": "0.23.0+cu128",
+      "transformers": "4.57.6",
+      "truststore": "0.10.4"
+    },
+    "platform": "Windows-10-10.0.26200-SP0",
+    "python_version": "3.11.5"
+  },
+  "independent_confirmation_ready": false,
+  "primary_comparison": {
+    "cumulative_budget": 10,
+    "method_a": "tpcrp_ccfl",
+    "method_b": "tpcrp",
+    "metric": "test_accuracy"
+  },
+  "protocol_version": "2.0",
+  "readiness_scope": "Checks complete paired artifacts, uniform clean recorded environment, and seed disjointness from the supplied exposure history. Does not verify prospective registration or scientific success.",
+  "source_config_sha256": "37d8dbc22da725d5c414cc56fad579287b8a63e73fc7ff69ac509dc51ce3a70e",
+  "summaries": {
+    "all_configured_seeds": {
+      "paired_ci95_pp": [
+        3.1990000000000003,
+        3.612025
+      ],
+      "paired_improvement_pp": 3.4250000000000003,
+      "per_seed_improvement_pp": [
+        {
+          "improvement_pp": 3.639999999999999,
+          "seed": 42
+        },
+        {
+          "improvement_pp": 3.7599999999999967,
+          "seed": 43
+        },
+        {
+          "improvement_pp": 2.7800000000000047,
+          "seed": 44
+        },
+        {
+          "improvement_pp": 2.8699999999999948,
+          "seed": 45
+        },
+        {
+          "improvement_pp": 3.7000000000000033,
+          "seed": 46
+        },
+        {
+          "improvement_pp": 3.2299999999999995,
+          "seed": 47
+        },
+        {
+          "improvement_pp": 3.63,
+          "seed": 48
+        },
+        {
+          "improvement_pp": 3.63,
+          "seed": 49
+        },
+        {
+          "improvement_pp": 3.390000000000004,
+          "seed": 50
+        },
+        {
+          "improvement_pp": 3.620000000000001,
+          "seed": 51
+        }
+      ],
+      "replicate_count": 10,
+      "replicate_seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "ties": 0,
+      "wins": 10
+    },
+    "historical_pilot_seeds": {
+      "paired_ci95_pp": [
+        2.9820000000000024,
+        3.711999999999997
+      ],
+      "paired_improvement_pp": 3.3499999999999996,
+      "per_seed_improvement_pp": [
+        {
+          "improvement_pp": 3.639999999999999,
+          "seed": 42
+        },
+        {
+          "improvement_pp": 3.7599999999999967,
+          "seed": 43
+        },
+        {
+          "improvement_pp": 2.7800000000000047,
+          "seed": 44
+        },
+        {
+          "improvement_pp": 2.8699999999999948,
+          "seed": 45
+        },
+        {
+          "improvement_pp": 3.7000000000000033,
+          "seed": 46
+        }
+      ],
+      "replicate_count": 5,
+      "replicate_seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "ties": 0,
+      "wins": 5
+    },
+    "outside_historical_pilot": {
+      "paired_ci95_pp": [
+        3.3420000000000005,
+        3.628
+      ],
+      "paired_improvement_pp": 3.500000000000001,
+      "per_seed_improvement_pp": [
+        {
+          "improvement_pp": 3.2299999999999995,
+          "seed": 47
+        },
+        {
+          "improvement_pp": 3.63,
+          "seed": 48
+        },
+        {
+          "improvement_pp": 3.63,
+          "seed": 49
+        },
+        {
+          "improvement_pp": 3.390000000000004,
+          "seed": 50
+        },
+        {
+          "improvement_pp": 3.620000000000001,
+          "seed": 51
+        }
+      ],
+      "replicate_count": 5,
+      "replicate_seeds": [
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "ties": 0,
+      "wins": 5
+    },
+    "previously_exposed": {
+      "paired_ci95_pp": [
+        3.1990000000000003,
+        3.612025
+      ],
+      "paired_improvement_pp": 3.4250000000000003,
+      "per_seed_improvement_pp": [
+        {
+          "improvement_pp": 3.639999999999999,
+          "seed": 42
+        },
+        {
+          "improvement_pp": 3.7599999999999967,
+          "seed": 43
+        },
+        {
+          "improvement_pp": 2.7800000000000047,
+          "seed": 44
+        },
+        {
+          "improvement_pp": 2.8699999999999948,
+          "seed": 45
+        },
+        {
+          "improvement_pp": 3.7000000000000033,
+          "seed": 46
+        },
+        {
+          "improvement_pp": 3.2299999999999995,
+          "seed": 47
+        },
+        {
+          "improvement_pp": 3.63,
+          "seed": 48
+        },
+        {
+          "improvement_pp": 3.63,
+          "seed": 49
+        },
+        {
+          "improvement_pp": 3.390000000000004,
+          "seed": 50
+        },
+        {
+          "improvement_pp": 3.620000000000001,
+          "seed": 51
+        }
+      ],
+      "replicate_count": 10,
+      "replicate_seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "ties": 0,
+      "wins": 10
+    },
+    "unexposed_relative_to_recorded_history": {
+      "paired_ci95_pp": null,
+      "paired_improvement_pp": null,
+      "per_seed_improvement_pp": [],
+      "replicate_count": 0,
+      "replicate_seeds": [],
+      "ties": 0,
+      "wins": 0
+    }
+  },
+  "uncertainty_scope": "Descriptive paired percentile bootstrap over algorithm seeds, conditional on the fixed dataset split and representation checkpoint. Does not include test-set, representation-training or dataset-to-dataset uncertainty."
+}

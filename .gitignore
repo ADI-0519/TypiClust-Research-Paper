@@ -11,4 +11,6 @@ results/embeddings/
 results/selections/
 results/checkpoints/
 results/protocol_v2*/
+results/study_*/
+results/tracking/
 data/

@@ -1,6 +1,5 @@
 import hashlib
 import json
-import os
 import time
 from dataclasses import asdict
 from pathlib import Path
@@ -23,7 +22,15 @@ from .artifacts import (
     build_run_id,
     canonical_json,
     collect_environment,
+    collect_git_state,
     config_digest,
+    publish_run_artifact,
+)
+from .cache_integrity import (
+    attest_representation_support_files,
+    embedding_cache_inputs,
+    load_embedding_cache,
+    publish_embedding_cache,
 )
 from .clustering import cluster_embeddings
 from .config import CCFL_METHODS, PROTOCOL_METHODS, load_configurations, validate_protocol_config
@@ -34,6 +41,7 @@ from .data import (
     get_eval_transform,
     make_subset_loader,
 )
+from .data_integrity import attest_cifar10_files
 from .diagnostics import selection_diagnostics, timed_selection
 from .embeddings import grab_embeddings
 from .protocol import (
@@ -56,8 +64,10 @@ from .selectors import (
     kcenter_selector,
     probcover_selector,
     random_selector,
+    tpc_centroid_selector,
     tpcrp_ccfl_selector,
 )
+from .study_registration import runtime_fingerprint
 from .train_classifier import train_classifier
 from .typicality import compute_selected_typicality_scores, compute_typicality_scores
 
@@ -117,10 +127,19 @@ def load_or_compute_embeddings(
     """Load cached embeddings or compute them from the frozen representation."""
     embedding_path = Path(embedding_path)
     embedding_path.parent.mkdir(parents=True, exist_ok=True)
+    inputs = embedding_cache_inputs(
+        representation=representation,
+        split=split,
+        dataloader_seed=dataloader_seed,
+        dataset_manifest=attest_cifar10_files(data_root),
+        representation_support_files=attest_representation_support_files(representation),
+        code_revision=str(collect_git_state()["git_commit"]),
+        runtime=runtime_fingerprint(device=device),
+    )
 
     if embedding_path.exists():
         print(f"Loading cached {split} embeddings from {embedding_path}")
-        return np.load(embedding_path)
+        return load_embedding_cache(embedding_path, inputs)
 
     backend = representation["backend"]
     print(f"Cached {split} embeddings not found. Computing with {backend}...")
@@ -134,14 +153,7 @@ def load_or_compute_embeddings(
         transform=build_embedding_transform(representation),
     )
     embeddings = grab_embeddings(encoder=encoder, loader=loader, device=device)
-    temporary = embedding_path.with_name(f".{embedding_path.name}.{os.getpid()}.tmp")
-    try:
-        with temporary.open("wb") as handle:
-            np.save(handle, embeddings)
-        os.replace(temporary, embedding_path)
-    finally:
-        if temporary.exists():
-            temporary.unlink()
+    publish_embedding_cache(embedding_path, embeddings, inputs)
     print(f"Saved {split} embeddings to {embedding_path}")
     return embeddings
 
@@ -283,7 +295,7 @@ def _select_cluster_based_round(
     selected: list[int] = []
     selected_set: set[int] = set()
 
-    if method in CCFL_METHODS:
+    if method in CCFL_METHODS or method == "tpc_centroid":
         if ccfl_variant is None:
             raise ValueError(f"method={method} requires explicit CCFL variant parameters")
         selected_cluster_ids: list[int] = []
@@ -297,20 +309,26 @@ def _select_cluster_based_round(
             if has_pool_member:
                 selected_cluster_ids.append(int(cluster_id))
 
-        ccfl_selected = tpcrp_ccfl_selector(
-            embeddings=full_embeddings,
-            cluster_labels=cluster_labels,
-            centroids=centroids,
-            selected_cluster_ids=selected_cluster_ids,
-            pool_indices=pool_indices,
-            knn_k=knn_k,
-            candidates_per_cluster=int(ccfl_variant["candidates_per_cluster"]),
-            refine_steps=int(ccfl_variant["refine_steps"]),
-            use_cluster_weights=bool(ccfl_variant["use_cluster_weights"]),
-            cluster_sizes=cluster_sizes,
-            min_cluster_size=min_cluster_size,
-            rng=rng,
-        )
+        candidate_arguments: dict[str, Any] = {
+            "embeddings": full_embeddings,
+            "cluster_labels": cluster_labels,
+            "centroids": centroids,
+            "selected_cluster_ids": selected_cluster_ids,
+            "pool_indices": pool_indices,
+            "knn_k": knn_k,
+            "candidates_per_cluster": int(ccfl_variant["candidates_per_cluster"]),
+            "min_cluster_size": min_cluster_size,
+            "rng": rng,
+        }
+        if method == "tpc_centroid":
+            ccfl_selected = tpc_centroid_selector(**candidate_arguments)
+        else:
+            ccfl_selected = tpcrp_ccfl_selector(
+                **candidate_arguments,
+                refine_steps=int(ccfl_variant["refine_steps"]),
+                use_cluster_weights=bool(ccfl_variant["use_cluster_weights"]),
+                cluster_sizes=cluster_sizes,
+            )
         selected = [int(idx) for idx in ccfl_selected.tolist()]
         selected_set = set(selected)
 
@@ -630,7 +648,11 @@ def run_single_experiment(
     representation_cfg = cfg["representation"]
     selection_cfg = cfg["selection"]
     evaluation_cfg = cfg["evaluation"]
-    ccfl_variant = cfg["ccfl_variants"][method] if method in CCFL_METHODS else None
+    if method == "tpc_centroid":
+        # The control changes only the objective; its candidate budget is shared.
+        ccfl_variant = cfg["ccfl_variants"]["tpcrp_ccfl"]
+    else:
+        ccfl_variant = cfg["ccfl_variants"][method] if method in CCFL_METHODS else None
     classifier_cfg = {
         "batch_size": evaluation_cfg["batch_size"],
         "epochs": evaluation_cfg["epochs"],
@@ -927,7 +949,7 @@ def run_single_experiment(
             "selector_seconds": selector_seconds_by_round,
         },
     )
-    atomic_write_json(run_artifact_path, artifact)
+    publish_run_artifact(run_artifact_path, artifact)
 
     print("\nExperiment complete:")
     print(

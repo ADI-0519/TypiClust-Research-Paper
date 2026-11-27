@@ -10,6 +10,7 @@ import pytest
 import scripts.check_pilot_gate as pilot_gate_module
 import scripts.generate_bullet2_evidence as bullet2_module
 from scripts.aggregate_results import build_round_metrics, write_protocol_reports
+from scripts.audit_confirmation import audit_confirmation
 from scripts.check_pilot_gate import evaluate_pilot_gate
 from scripts.generate_bullet2_evidence import generate_bullet2_evidence
 from scripts.generate_cv_evidence import generate_cv_evidence
@@ -510,6 +511,8 @@ def test_bullet2_evidence_requires_complete_simclr_dinov2_and_ablations(
     )
 
     assert evidence["claim_ready"] is True
+    assert evidence["independent_confirmation_ready"] is True
+    assert evidence["inference_status"] == "seed_disjointness_verified"
     assert evidence["cv_metric_x_pp"] == pytest.approx(6.5)
     assert evidence["cv_metric_x_pp_display"] == "6.5"
     assert evidence["simclr_confirmation"]["primary"]["replicate_count"] == 10
@@ -528,6 +531,70 @@ def test_bullet2_evidence_requires_complete_simclr_dinov2_and_ablations(
         == "ccfl_candidate_only"
     )
     assert json.loads(output_path.read_text(encoding="utf-8")) == evidence
+
+
+def test_bullet2_evidence_qualifies_overlapping_historical_cohorts(monkeypatch, tmp_path) -> None:
+    methods = ["tpcrp", "tpcrp_ccfl", "ccfl_candidate_only", "ccfl_unweighted"]
+    seeds = list(range(42, 52))
+    simclr_paths = _write_synthetic_grid(
+        tmp_path / "simclr", configured_methods=methods, configured_seeds=seeds
+    )
+    dinov2_paths = _write_synthetic_grid(
+        tmp_path / "dinov2",
+        configured_methods=["tpcrp", "tpcrp_ccfl"],
+        configured_seeds=seeds,
+        representation_backend="dinov2",
+    )
+    _patch_bullet2_contract(
+        monkeypatch, simclr_path=simclr_paths[0], dinov2_path=dinov2_paths[0], seeds=seeds
+    )
+    evidence = generate_bullet2_evidence(
+        simclr_root=tmp_path / "simclr",
+        dinov2_root=tmp_path / "dinov2",
+        output_path=tmp_path / "qualified_evidence.json",
+    )
+    assert evidence["metric_thresholds_met"] is True
+    assert evidence["claim_ready"] is False
+    assert evidence["independent_confirmation_ready"] is False
+    assert evidence["inference_status"] == "historical_descriptive"
+    assert evidence["cv_metric_x_pp"] == pytest.approx(6.5)
+    assert evidence["claim_checks"]["simclr_disjoint_from_prior_exposure"] is False
+    audit = evidence["simclr_confirmation"]["inference_qualification"]
+    assert audit["overlapping_seeds"] == seeds
+
+
+def test_confirmation_audit_preserves_all_seeds_and_separates_exposure(tmp_path) -> None:
+    root = tmp_path / "grid"
+    _write_synthetic_grid(root, configured_seeds=list(range(42, 52)))
+    audit = audit_confirmation(root)
+    assert audit["analysis_status"] == "descriptive_audit"
+    assert audit["independent_confirmation_ready"] is False
+    assert audit["summaries"]["all_configured_seeds"]["replicate_count"] == 10
+    assert audit["summaries"]["historical_pilot_seeds"]["replicate_count"] == 5
+    assert audit["summaries"]["outside_historical_pilot"]["replicate_count"] == 5
+    assert audit["summaries"]["unexposed_relative_to_recorded_history"]["replicate_count"] == 0
+    assert len(audit["artifact_manifest"]) == 20
+    assert all(len(row["sha256"]) == 64 for row in audit["artifact_manifest"])
+
+
+def test_confirmation_audit_rejects_missing_both_seed_partners(tmp_path) -> None:
+    root = tmp_path / "grid"
+    paths = _write_synthetic_grid(root)
+    for path in paths:
+        if read_artifact(path)["effective_config"]["run"]["replicate_seed"] == 5:
+            path.unlink()
+    with pytest.raises(ValueError, match="complete configured set"):
+        audit_confirmation(root)
+
+
+def test_confirmation_audit_rejects_mixed_environments(tmp_path) -> None:
+    root = tmp_path / "grid"
+    paths = _write_synthetic_grid(root)
+    artifact = read_artifact(paths[0])
+    artifact["environment"]["git_commit"] = "f" * 40
+    atomic_write_json(paths[0], artifact)
+    with pytest.raises(ValueError, match="one identical execution environment"):
+        audit_confirmation(root)
 
 
 def test_bullet2_evidence_rejects_incomplete_ablation_grid(monkeypatch, tmp_path) -> None:

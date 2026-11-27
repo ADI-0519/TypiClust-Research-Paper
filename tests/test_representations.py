@@ -34,6 +34,9 @@ def test_embedding_cache_is_written_atomically(monkeypatch, tmp_path) -> None:
     monkeypatch.setattr(experiment, "build_embedding_loader", lambda **_kwargs: object())
     monkeypatch.setattr(experiment, "build_embedding_transform", lambda _config: object())
     monkeypatch.setattr(experiment, "grab_embeddings", lambda **_kwargs: expected)
+    monkeypatch.setattr(experiment, "attest_cifar10_files", lambda _root: {"files": []})
+    monkeypatch.setattr(experiment, "attest_representation_support_files", lambda _config: [])
+    monkeypatch.setattr(experiment, "runtime_fingerprint", lambda **_kwargs: {"device": "cpu"})
 
     actual = experiment.load_or_compute_embeddings(
         embedding_path=path,
@@ -178,7 +181,7 @@ def test_dinov2_wrapper_returns_pooler_output() -> None:
     assert torch.equal(wrapper(inputs), inputs.mean(dim=(2, 3)))
 
 
-def test_load_simclr_checkpoint_round_trip(tmp_path) -> None:
+def test_load_simclr_checkpoint_round_trip(tmp_path, monkeypatch) -> None:
     checkpoint_path = tmp_path / "simclr.pt"
     source = SimCLRModel(proj_dim=128)
     training_config = {"seed": 21, "data": {}, "simclr": {}}
@@ -224,6 +227,22 @@ def test_load_simclr_checkpoint_round_trip(tmp_path) -> None:
     loaded_state = loaded.state_dict()
     assert source_state.keys() == loaded_state.keys()
     assert all(torch.equal(source_state[key], loaded_state[key]) for key in source_state)
+
+    # A copied checkpoint retains its producing checkout's origin path. Its
+    # content hash and provenance, rather than the new checkout root, identify it.
+    monkeypatch.chdir(tmp_path)
+    representation["checkpoint_path"] = "simclr.pt"
+    manifest["checkpoint_path"] = "C:/prior-checkout/simclr.pt"
+    manifest_path = checkpoint_path.with_suffix(".pt.manifest.json")
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    relocated = load_representation_encoder(representation, torch.device("cpu"))
+    assert all(torch.equal(source_state[key], relocated.state_dict()[key]) for key in source_state)
+    manifest["checkpoint_path"] = "C:/prior-checkout/different.pt"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(ValueError, match="manifest provenance is inconsistent"):
+        load_representation_encoder(representation, torch.device("cpu"))
+    manifest["checkpoint_path"] = "C:/prior-checkout/simclr.pt"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
 
     representation["weights_sha256"] = "0" * 64
     with pytest.raises(ValueError, match="SimCLR checkpoint SHA-256 mismatch"):
@@ -280,6 +299,23 @@ def test_load_dinov2_requires_local_config_and_transformers(tmp_path, monkeypatc
     (tmp_path / "config.json").write_text("{}", encoding="utf-8")
     monkeypatch.setitem(sys.modules, "transformers", None)
     with pytest.raises(RuntimeError, match="transformers"):
+        load_representation_encoder(representation, torch.device("cpu"))
+
+
+def test_load_dinov2_rejects_hashing_a_different_filename(tmp_path, monkeypatch) -> None:
+    checkpoint_path = tmp_path / "other.safetensors"
+    checkpoint_path.write_bytes(b"configured-and-hashed-weights")
+    (tmp_path / "model.safetensors").write_bytes(b"different-weights-from-pretrained-would-load")
+    (tmp_path / "config.json").write_text("{}", encoding="utf-8")
+    representation = _dinov2_config(checkpoint_path, file_sha256(checkpoint_path))["representation"]
+
+    class ForbiddenModel:
+        @classmethod
+        def from_pretrained(cls, *_args, **_kwargs):
+            raise AssertionError("loader consumed weights other than the configured hashed file")
+
+    monkeypatch.setitem(sys.modules, "transformers", SimpleNamespace(Dinov2Model=ForbiddenModel))
+    with pytest.raises(ValueError, match="checkpoint filename must be model.safetensors"):
         load_representation_encoder(representation, torch.device("cpu"))
 
 

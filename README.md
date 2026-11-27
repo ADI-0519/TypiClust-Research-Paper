@@ -168,7 +168,139 @@ but it is deliberately excluded from grids because its parameters are
 identical. ProbCover's radius cache is keyed by the complete radius-estimator
 inputs, including a digest of the embeddings.
 
-## Bullet-2 confirmation workflow
+## Independent seed confirmation and mechanism study
+
+The next scientific question is whether the CCFL improvement survives a fresh
+seed cohort and whether it is explained by a cheaper candidate-restricted
+nearest-centroid rule. The [research plan](specs/002-independent-confirmation/research-plan.md)
+specifies the methods, literature, fidelity limits, primary endpoint and stopping
+rule; its [machine-readable plan](specs/002-independent-confirmation/study.json)
+is the registration input. This is a local pre-execution freeze, not an external
+preregistration or a completed result.
+
+The prepared grid contains **280 runs**: 20 seeds (`52`–`71`), seven methods and
+two frozen representations, each evaluated at budgets 10/20/30/40/50. There is
+one primary comparison: SimCLR CCFL minus the local TPCRP implementation at
+budget 10. DINOv2 is secondary; the centroid and weighting contrasts test
+mechanism. All seeds and failures remain in the study. Twenty is a fixed compute
+budget, not a demonstrated power guarantee. Uncertainty conditions on the fixed
+CIFAR-10 split, representation and execution environment.
+
+The new `tpc_centroid` control uses the same top-typical candidate sets and random
+fallback as CCFL, then chooses the most centroid-similar candidate independently
+within each cluster. It shares the TypiClust-family selector seed. Synthetic
+tests distinguish separable coverage from genuine cross-cluster coupling; those
+tests are not empirical CIFAR-10 evidence.
+
+Install the project and optional tracking tools in an isolated environment:
+
+```bash
+python -m pip install -e ".[dev,tracking]"
+# Windows/Linux CUDA 12.8 builds matching the historical Torch version:
+python -m pip install -r requirements-gpu.txt
+```
+
+The registered runner requires working CUDA for real execution and refuses a
+CPU fallback. Review and commit the code, plan and configs first. Then seal the
+clean revision and actual checkpoint hashes before any scientific run:
+
+```bash
+python -m scripts.register_study --study specs/002-independent-confirmation/study.json --output results/study_fresh/registration.json
+python -m scripts.run_registered_study --study specs/002-independent-confirmation/study.json --registration results/study_fresh/registration.json --dry-run
+python -u -B -m scripts.run_study_campaign --study specs/002-independent-confirmation/study.json --registration results/study_fresh/registration.json
+```
+
+The seal refuses dirty code, overlapping seeds, changed configs/checkpoints and
+pre-existing study runs/reports/caches. It records the seven consumed CIFAR-10
+files after checking their official torchvision checksums, representation support
+files, and the actual runtime including the deterministic cuBLAS setting.
+Verification repeats before and after every job. Completed
+immutable jobs resume through the existing artifact checks; execution never
+stops because an effect is or is not significant. Do not edit the frozen inputs
+mid-study. Any later inspected seed cohort must be added to the exposure history
+for the next study, including unsuccessful results.
+
+New embedding caches have immutable input and content manifests. Loading verifies
+the exact bytes consumed; study verification also checks produced cache hashes.
+Historical caches without those manifests are preserved but refused by the new
+loader. Use a fresh output root to recompute; do not retroactively bless an old
+cache as if its generation inputs had been attested.
+
+The campaign runs the complete registered grid, then automatically finalizes
+both representation roots. It retains an append-only local log and phase journal
+beside the registration. An exclusive campaign lock prevents ordinary duplicate
+launches. If abrupt termination leaves that lock, check that its recorded process
+has stopped before removing the lock and resuming the same command. A normal
+training failure releases the lock; completed immutable jobs are retained.
+
+Finalization requires both complete grids to match the seal before creating any
+reports. It generates the aggregated metrics, statistical tests, plots, evidence,
+independence audit, descriptive mechanism comparisons and a ClearML manifest.
+The latter does not initialize ClearML or upload anything. A finalization failure
+preserves its phase journal and partial reports for diagnosis; rerunning refuses
+to replace an existing reports directory. Finalization can also be invoked
+separately after a successfully completed grid:
+
+```bash
+python -m scripts.finalize_study --study specs/002-independent-confirmation/study.json --registration results/study_fresh/registration.json
+```
+
+[requirements-study-lock.txt](requirements-study-lock.txt) records the complete
+prepared Windows Python 3.11 environment, including CUDA wheel URLs. It is a
+platform-specific version snapshot; the registration additionally binds the
+scientific runtime actually used. Recreate a fresh compatible environment with
+that snapshot, then install this project with `pip install --no-deps -e .`.
+
+### Historical result qualification
+
+Historical seeds `42`–`51` are exposed. The pilot reused `42`–`46` in its later
+confirmation grid. The SimCLR ten-seed average is +3.456 percentage points, but
+the five additional seeds average +0.370 pp; DINOv2's ten-seed result is +3.425 pp.
+These observations are descriptive evidence, not an independent confirmation.
+Preserve the old configs, raw artifacts and original summary. Generate separate
+qualification reports with:
+
+```bash
+python -m scripts.audit_confirmation --root results/protocol_v2_confirmation_simclr
+python -m scripts.audit_confirmation --root results/protocol_v2_confirmation_dinov2
+python -m scripts.generate_bullet2_evidence --output results/bullet2_evidence_qualified.json
+```
+
+The audit reports bind every input artifact by SHA-256 and separate the reused
+pilot from the additional seeds. The qualified evidence command writes the
+historical metrics but exits nonzero with `claim_ready=false` because the cohort
+is not independent; that status is expected. Its default output is the separate
+qualified file. `metric_thresholds_met` is distinct from inferential readiness.
+Neither the old `claim_ready` flag nor a ClearML dashboard establishes that a
+scientific claim has been independently confirmed.
+
+### Optional ClearML offline copies
+
+Canonical JSON is the source of truth. Tracking runs in a separate process after
+experiments finish, so SDK hooks and RNG initialization cannot affect model
+execution. The default command validates exact saved bytes and writes a hashed
+manifest without importing ClearML:
+
+```bash
+python -m scripts.export_clearml --root results/protocol_v2_confirmation_simclr --manifest results/tracking/simclr-export.json --integrity-audit results/protocol_v2_confirmation_simclr_integrity_audit.json
+```
+
+Add `--offline --cache-dir results/tracking/sdk` to produce local ClearML sessions.
+No online export or credential setup is enabled. Explicit post-run task labels
+distinguish the exporter's execution metadata from the original training
+environment. Exact canonical JSON, config/checkpoint/code provenance, complete
+or partial grid coverage, scalar metrics and recorded timings are retained;
+tracking does not endorse any supplied audit's conclusions. A later deliberate
+import into an account is separate from these offline operations.
+
+Official API references: [offline mode](https://clear.ml/docs/latest/docs/guides/set_offline/),
+[task configuration](https://clear.ml/docs/latest/docs/clearml_sdk/task_sdk/).
+
+## Historical protocol-v2 workflow
+
+The following describes how the earlier artifacts were produced. Its overlapping
+seed cohort is retained for provenance; use the independent study above for new
+confirmation rather than repeating this schedule.
 
 Do not begin claim-producing runs from an uncommitted worktree. Commit the
 reviewed protocol first; every final artifact must record the same clean Git
@@ -188,15 +320,18 @@ pair):
 ```bash
 python -m scripts.run_experiments --config configs/protocol_v2_confirmation.yaml
 python -m scripts.run_experiments --config configs/protocol_v2_dinov2.yaml
-python -m scripts.generate_bullet2_evidence
+python -m scripts.generate_bullet2_evidence --output results/bullet2_evidence_qualified.json
 ```
 
-The final command writes `results/bullet2_evidence.json`. The
-`cv_metric_x_pp_display` field is the only permitted source for `+X.xpp`: the
+The final command writes `results/bullet2_evidence_qualified.json`, preserving
+the original historical snapshot. The `cv_metric_x_pp_display` field describes
+the recorded `+X.xpp` estimate: the
 mean paired seed-level
 accuracy difference `TPCRP-CCFL - TypiClust` at CIFAR-10 budget 10 under the
 SimCLR confirmation. DINOv2 is a separate robustness validation and is never
-pooled into `X`. Use the bullet only when `claim_ready` is `true`.
+pooled into `X`. This historical cohort now returns `claim_ready=false` because
+the pilot seeds were reused; passing the numerical thresholds does not repair
+that dependence.
 
 The locked source-config SHA-256 digests are:
 

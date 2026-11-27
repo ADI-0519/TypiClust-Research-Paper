@@ -27,7 +27,9 @@ CCFL_METHODS = frozenset(
         "ccfl_weighted",
     }
 )
-PROTOCOL_METHODS = frozenset({"random", "tpcrp", "kcenter", "probcover", *CCFL_METHODS})
+PROTOCOL_METHODS = frozenset(
+    {"random", "tpcrp", "tpc_centroid", "kcenter", "probcover", *CCFL_METHODS}
+)
 
 
 def _require_mapping(value: Any, context: str) -> dict[str, Any]:

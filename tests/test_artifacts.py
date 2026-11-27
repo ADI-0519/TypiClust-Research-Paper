@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import copy
 import json
-from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path, PurePosixPath
+from threading import Barrier
 
 import pytest
 import torch
@@ -18,6 +20,7 @@ from src.artifacts import (
     collect_environment,
     config_digest,
     file_sha256,
+    publish_run_artifact,
     read_artifact,
     validate_artifact,
 )
@@ -172,6 +175,126 @@ def _valid_artifact() -> dict:
 def _refresh_identity(payload: dict) -> None:
     payload["config_digest"] = config_digest(payload["effective_config"])
     payload["run_id"] = build_run_id(payload["effective_config"])
+
+
+def _embedding_artifact_with_checkpoint(configured_path: str, recorded_path: str) -> dict:
+    payload = _valid_artifact()
+    effective = payload["effective_config"]
+    effective["evaluation"]["framework"] = "ssl_embedding"
+    effective["run"]["framework"] = "ssl_embedding"
+    effective["representation"]["checkpoint_path"] = configured_path
+    payload["environment"]["checkpoint_path"] = recorded_path
+    payload["environment"]["checkpoint_sha256"] = effective["representation"]["weights_sha256"]
+    seeds = SeedBundle.for_round(
+        replicate=42,
+        dataset="cifar10",
+        framework="ssl_embedding",
+        method="random",
+        round_id=1,
+    )
+    payload["rounds"][0]["seeds"] = {
+        key: getattr(seeds, key)
+        for key in ("replicate", "clustering", "selector", "training", "dataloader")
+    }
+    _refresh_identity(payload)
+    return payload
+
+
+def test_relative_checkpoint_provenance_survives_checkout_relocation(monkeypatch, tmp_path) -> None:
+    payload = _embedding_artifact_with_checkpoint(
+        "./results/checkpoints/model.pt",
+        str(tmp_path / "original-checkout" / "results" / "checkpoints" / "model.pt"),
+    )
+    before = copy.deepcopy(payload)
+    relocated = tmp_path / "relocated-checkout"
+    relocated.mkdir()
+    monkeypatch.chdir(relocated)
+    validate_artifact(payload)
+    assert payload == before
+
+
+def test_windows_checkpoint_provenance_is_readable_with_posix_path_flavour(monkeypatch) -> None:
+    payload = _embedding_artifact_with_checkpoint(
+        "./results/checkpoints/model.pt",
+        "C:\\archived\\checkout\\results\\checkpoints\\model.pt",
+    )
+    monkeypatch.setattr(artifacts, "Path", PurePosixPath)
+    validate_artifact(payload)
+
+
+@pytest.mark.parametrize(
+    ("configured", "recorded"),
+    [
+        ("./results/checkpoints/model.pt", "C:/archive/results/checkpoints/other.pt"),
+        ("../results/model.pt", "C:/archive/results/model.pt"),
+        ("./results/model.pt", "C:/archive/results/../results/model.pt"),
+        ("C:/original/model.pt", "C:/relocated/model.pt"),
+        ("/original/model.pt", "/relocated/model.pt"),
+    ],
+)
+def test_checkpoint_relocation_rejects_wrong_path_and_traversal(configured, recorded) -> None:
+    payload = _embedding_artifact_with_checkpoint(configured, recorded)
+    with pytest.raises(ValueError, match="checkpoint_path disagrees"):
+        validate_artifact(payload)
+
+
+def test_relocated_checkpoint_still_requires_exact_weight_digest() -> None:
+    payload = _embedding_artifact_with_checkpoint(
+        "./results/checkpoints/model.pt", "C:/archived/results/checkpoints/model.pt"
+    )
+    payload["environment"]["checkpoint_sha256"] = "c" * 64
+    with pytest.raises(ValueError, match="checkpoint digest disagrees"):
+        validate_artifact(payload)
+
+
+def test_concurrent_run_publishers_cannot_replace_each_other(tmp_path) -> None:
+    payload = _valid_artifact()
+    output = tmp_path / f"{payload['run_id']}.json"
+    barrier = Barrier(2)
+
+    def producer():
+        barrier.wait(timeout=10)
+        try:
+            publish_run_artifact(output, payload)
+            return "published"
+        except FileExistsError:
+            return "already-exists"
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = list(executor.map(lambda _index: producer(), range(2)))
+    assert sorted(results) == ["already-exists", "published"]
+    assert read_artifact(output) == payload
+    assert list(tmp_path.glob("*.tmp")) == []
+    before = output.read_bytes()
+    with pytest.raises(FileExistsError):
+        publish_run_artifact(output, payload)
+    assert output.read_bytes() == before
+
+
+def test_failed_run_publication_leaves_no_partial_target(monkeypatch, tmp_path) -> None:
+    payload = _valid_artifact()
+    output = tmp_path / f"{payload['run_id']}.json"
+
+    def failed_link(source, target):
+        assert json.loads(Path(source).read_text(encoding="utf-8")) == payload
+        assert not Path(target).exists()
+        raise OSError("simulated publication failure")
+
+    monkeypatch.setattr(artifacts.os, "link", failed_link)
+    with pytest.raises(OSError, match="publication failure"):
+        publish_run_artifact(output, payload)
+    assert not output.exists()
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_run_publication_validates_schema_and_canonical_filename(tmp_path) -> None:
+    payload = _valid_artifact()
+    with pytest.raises(ValueError, match="filename must match"):
+        publish_run_artifact(tmp_path / "wrong.json", payload)
+    payload["rounds"] = []
+    with pytest.raises(ValueError, match="no rounds"):
+        publish_run_artifact(tmp_path / f"{payload['run_id']}.json", payload)
+    assert list(tmp_path.iterdir()) == []
 
 
 def _set_run_method(payload: dict, method: str) -> None:
