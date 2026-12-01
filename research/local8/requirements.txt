@@ -1,0 +1,4 @@
+# Tested on Python 3.11.9; pure numerical method tests need no GPU or datasets.
+numpy==2.4.6
+scipy==1.17.1
+pytest==8.4.2

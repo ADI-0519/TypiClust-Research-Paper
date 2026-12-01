@@ -1,10 +1,19 @@
 *.pt
 .env
 /.venv/
+*.egg-info/
 __pycache__/
 .pytest_cache/
+.coverage
 venv/
 .vscode/
 results/embeddings/
 results/selections/
+results/checkpoints/
+results/protocol_v2*/
+results/study_*/
+results/tracking/
 data/
+
+# Historical local experiment workspace; curated immutable evidence is in research/local8/.
+research/typiclust_frontier_*/

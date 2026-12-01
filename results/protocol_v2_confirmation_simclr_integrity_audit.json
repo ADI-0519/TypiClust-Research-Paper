@@ -1,0 +1,461 @@
+{
+  "analysis_status": "descriptive_audit",
+  "artifact_manifest": [
+    {
+      "run_id": "v2.0-055f33d0ea5e8057",
+      "sha256": "e6e76e53a66d1782fbf6c2de3474ca5c8a467b1ec817ff408cdf418f47ecea10"
+    },
+    {
+      "run_id": "v2.0-17f6adceaa6ca0c5",
+      "sha256": "ee3fd241a85db8e3e477cd0e2516f7be76189cce4de0e922bce80a1e3158c3d5"
+    },
+    {
+      "run_id": "v2.0-1f595828b4963808",
+      "sha256": "a2142c60f48d2d20b0db8a919d41acb762b3d36d243bb8340832325d67d6ff95"
+    },
+    {
+      "run_id": "v2.0-2f0bd7c22f97165c",
+      "sha256": "f87233f7590630afd4067c59f9d701f994e9fd0374babaadbd5e3529b03fe0a7"
+    },
+    {
+      "run_id": "v2.0-312343b263c332d9",
+      "sha256": "39d0b6c3dcd23948862a4ff5e58ae817abdbd88e405d6ed06e59f0c9dc78a62b"
+    },
+    {
+      "run_id": "v2.0-38a3885ee56c9e46",
+      "sha256": "4a7b734f1450e0746bfc1f9dc9357db2a5e91722f533ce8b2a4fc36a5b305e9c"
+    },
+    {
+      "run_id": "v2.0-3c5e002a32dc61b4",
+      "sha256": "c97b1caaa8e4e16949cebfb140db937308972d8b2f5ecc0dea784371b89b37e2"
+    },
+    {
+      "run_id": "v2.0-43dee6f128955eb3",
+      "sha256": "7b114130cc5d3901cc12d347d61182181092c6b89e2583c25b8864d63de4e122"
+    },
+    {
+      "run_id": "v2.0-5430681fbc2fd719",
+      "sha256": "ffd6d35525d1011e905d5c4ac2af3c234bcb6bc4b647f40cc450cff42b7aa7ed"
+    },
+    {
+      "run_id": "v2.0-5a4ca09b43528dc8",
+      "sha256": "31185079d9c5e65072a200c09c9f35c49d36eb9e3826d29a1541e021d2f28652"
+    },
+    {
+      "run_id": "v2.0-631d1531d715f75d",
+      "sha256": "8cf0d4e03c3e5a192f3eeb7d91dd7f48ca9f6cefc9a47ccba51395efecb2b86b"
+    },
+    {
+      "run_id": "v2.0-6ec4b405a898f1cd",
+      "sha256": "2c4ed61d9f1fb8ff4e27c4c64311252d3e10601d331fb8c24eae85bff9cd9c5b"
+    },
+    {
+      "run_id": "v2.0-6f6aab56020cfdfd",
+      "sha256": "fcdf617d791f01563f9f096b5c4e4f08e188b1ee580dd420969721e78afb11a3"
+    },
+    {
+      "run_id": "v2.0-722055b6391785b6",
+      "sha256": "e9f588dca953abe81bbf7b02bf63d2a8feb6b2ec83706733af4f264f0dff2e07"
+    },
+    {
+      "run_id": "v2.0-7cb5d4b7b5f68d2a",
+      "sha256": "5990ed426ddcb6f7827b2f8fbdd2d691bf34e524c49477df02e0d99a30938566"
+    },
+    {
+      "run_id": "v2.0-829a7a4f0c45e265",
+      "sha256": "98fc743dc1a4fe224e9fbb545b106a102d78cffac898c9c20c8cb02d305344f6"
+    },
+    {
+      "run_id": "v2.0-84967252c3be74f3",
+      "sha256": "3535bfdadf14aea6f21b6ba3dc38cf0e1b917a3af7ffb91c4a42f6fe0706a4d3"
+    },
+    {
+      "run_id": "v2.0-8a7da02f4b0686f4",
+      "sha256": "16da36724514b33d1d19f12bc40f4d93eddf4f2ecf5575a23502822a356763fa"
+    },
+    {
+      "run_id": "v2.0-8aa60f846e39a932",
+      "sha256": "836a9a61c18ade4947bd6aa917ff5411e92a0545819fdbd37b674eed29a549b0"
+    },
+    {
+      "run_id": "v2.0-967ba2ffcf91ade6",
+      "sha256": "48f376d65da82f830e7fae5c21569136bc1cb032d1cc3eb1df5c9525a42240a7"
+    },
+    {
+      "run_id": "v2.0-a1353b7b96f9a1ff",
+      "sha256": "b7bf309858231b5985438a42b82bb3d3ae725f92910bf36c09b99170aa68d41a"
+    },
+    {
+      "run_id": "v2.0-a9a3dd389fd0d647",
+      "sha256": "5015888790ef843a7a253c0979080a8c33a37a007c905d2f78345b5f8f58706b"
+    },
+    {
+      "run_id": "v2.0-ab68a4fa88e9d23d",
+      "sha256": "ca72e67d9e73c1eb9863ce616988027c0e509e37312e344911c603e9d8e72b5b"
+    },
+    {
+      "run_id": "v2.0-bbdba471c39cc635",
+      "sha256": "7cc525278bb12e778c912b3da57f26c429c7f3f573a3a4fb548f2d233a959832"
+    },
+    {
+      "run_id": "v2.0-c5b670555fa7ef82",
+      "sha256": "b1de7f498f2313c659a323cf2f9aa8347e72cd3d1922b3953eb929a7863099f5"
+    },
+    {
+      "run_id": "v2.0-c9aea22ce9283b3a",
+      "sha256": "daa86afa00aa1bc711e559d94921032eb966f035043246c3148d0cdd87c2f8b3"
+    },
+    {
+      "run_id": "v2.0-ccf4374a4544abf7",
+      "sha256": "2985fbff11839dce1321d73d9e2f3614f9a5afd178f26ec8185c5cd4b6cd0919"
+    },
+    {
+      "run_id": "v2.0-d49585293fbe6197",
+      "sha256": "902f5850e5ef0f7ba23c6c516cc3d5d31e161fae160db12bd0b96447b679f55e"
+    },
+    {
+      "run_id": "v2.0-d5880aac28c969b6",
+      "sha256": "a4dd0ee363b1ebc4b65b65e0123555db77328d6edda3590e4385911d46cb1e74"
+    },
+    {
+      "run_id": "v2.0-da8e3b06f82a886a",
+      "sha256": "96b3958c87725f945c6a004e7fbee2ef82be1e3b2f823ca34e654fdade48d886"
+    },
+    {
+      "run_id": "v2.0-de0809b832a03900",
+      "sha256": "0ae76fada85641ae2afa5d63b025f0632fde6f46d3ca4befa11545c442b30033"
+    },
+    {
+      "run_id": "v2.0-de1230f2d453aa22",
+      "sha256": "92de2e4628244df15e4acf152a2cca9b2d3c7897db9653c57db43688b65f9588"
+    },
+    {
+      "run_id": "v2.0-de25c99bbc499879",
+      "sha256": "e14faa0f15117d5057c7f9a0182a68e61833543e9178ecf9473c960bd172fa2b"
+    },
+    {
+      "run_id": "v2.0-e10a86734f5ed2ec",
+      "sha256": "093283d91260747e8a24ab114a744934b271c31a966045bbe066aa34381e6df2"
+    },
+    {
+      "run_id": "v2.0-e1b11e30916c0d8f",
+      "sha256": "b3b78565a29162a17f41607c38f0a4e3dc3e75b7b09964f30219d3e7e6e56fd9"
+    },
+    {
+      "run_id": "v2.0-e297700fa16db610",
+      "sha256": "2ab54818a3cee0a42c4b0d424f293f304998746b134785d570b18170d927b49f"
+    },
+    {
+      "run_id": "v2.0-e53e67cd87cd1d29",
+      "sha256": "135c747e290369fb6b9c9e512293281d763973833a332748a6089b531690c387"
+    },
+    {
+      "run_id": "v2.0-ef071d22d77518b7",
+      "sha256": "c7e11d5316839fb2bd3c14c00c441e49d5d35c2a87b0b064074cbf251140425e"
+    },
+    {
+      "run_id": "v2.0-ef8543539852a2f1",
+      "sha256": "4a724d0d485188ae262dd2080244ea08a1c79038777aab04d057bdc2a76554a1"
+    },
+    {
+      "run_id": "v2.0-fba68adf1ab4668a",
+      "sha256": "be980d9a4d8fe7e314c11e53330be79a06cbf07298045e089d5ce5dbb9609a55"
+    }
+  ],
+  "artifact_root": "results\\protocol_v2_confirmation_simclr",
+  "audit_schema_version": "1.0",
+  "cohort": {
+    "independent_seed_cohort": false,
+    "inference_status": "historical_descriptive",
+    "overlapping_seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51
+    ],
+    "prior_exposed_seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51
+    ],
+    "qualification": "Seed disjointness is necessary but does not establish prospective registration, independence of datasets or representations, or generalisation. All previously inspected outcomes must be recorded as prior exposure.",
+    "replicate_seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51
+    ],
+    "unexposed_seeds": []
+  },
+  "environment": {
+    "checkpoint_path": "C:\\Users\\adirj\\OneDrive\\Documents\\GitHub\\Machine-Learning-KCL-CW2\\results\\checkpoints\\simclr_resnet18.pt",
+    "checkpoint_sha256": "05a6b66f8c5605f73f6592db57dd5b28c075ce3bbde8e48fcd0a977c0bb2a814",
+    "cublas_workspace_config": ":4096:8",
+    "cuda_runtime": "12.8",
+    "deterministic_algorithms": true,
+    "device": "cuda:NVIDIA GeForce RTX 3060 Laptop GPU",
+    "git_commit": "6de435c9f7e6689a2e98d0ce756a7592b162d0d5",
+    "git_dirty": false,
+    "packages": {
+      "huggingface-hub": "0.36.2",
+      "numpy": "2.4.6",
+      "pandas": "3.0.5",
+      "safetensors": "0.8.0",
+      "scikit-learn": "1.9.0",
+      "scipy": "1.17.1",
+      "torch": "2.8.0+cu128",
+      "torchvision": "0.23.0+cu128",
+      "transformers": "4.57.6",
+      "truststore": "0.10.4"
+    },
+    "platform": "Windows-10-10.0.26200-SP0",
+    "python_version": "3.11.5"
+  },
+  "independent_confirmation_ready": false,
+  "primary_comparison": {
+    "cumulative_budget": 10,
+    "method_a": "tpcrp_ccfl",
+    "method_b": "tpcrp",
+    "metric": "test_accuracy"
+  },
+  "protocol_version": "2.0",
+  "readiness_scope": "Checks complete paired artifacts, uniform clean recorded environment, and seed disjointness from the supplied exposure history. Does not verify prospective registration or scientific success.",
+  "source_config_sha256": "5c0ec92e5bb01ef6c000ff397e11e5510c7d2bc22d8f4b348ddde9514e79d2e8",
+  "summaries": {
+    "all_configured_seeds": {
+      "paired_ci95_pp": [
+        1.0579750000000026,
+        5.771999999999999
+      ],
+      "paired_improvement_pp": 3.456,
+      "per_seed_improvement_pp": [
+        {
+          "improvement_pp": 7.189999999999996,
+          "seed": 42
+        },
+        {
+          "improvement_pp": 7.189999999999996,
+          "seed": 43
+        },
+        {
+          "improvement_pp": 6.05,
+          "seed": 44
+        },
+        {
+          "improvement_pp": 5.600000000000005,
+          "seed": 45
+        },
+        {
+          "improvement_pp": 6.679999999999997,
+          "seed": 46
+        },
+        {
+          "improvement_pp": 6.550000000000001,
+          "seed": 47
+        },
+        {
+          "improvement_pp": -1.5499999999999958,
+          "seed": 48
+        },
+        {
+          "improvement_pp": -1.1399999999999966,
+          "seed": 49
+        },
+        {
+          "improvement_pp": -0.550000000000006,
+          "seed": 50
+        },
+        {
+          "improvement_pp": -1.4599999999999946,
+          "seed": 51
+        }
+      ],
+      "replicate_count": 10,
+      "replicate_seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "ties": 0,
+      "wins": 6
+    },
+    "historical_pilot_seeds": {
+      "paired_ci95_pp": [
+        5.996000000000001,
+        7.087999999999997
+      ],
+      "paired_improvement_pp": 6.541999999999999,
+      "per_seed_improvement_pp": [
+        {
+          "improvement_pp": 7.189999999999996,
+          "seed": 42
+        },
+        {
+          "improvement_pp": 7.189999999999996,
+          "seed": 43
+        },
+        {
+          "improvement_pp": 6.05,
+          "seed": 44
+        },
+        {
+          "improvement_pp": 5.600000000000005,
+          "seed": 45
+        },
+        {
+          "improvement_pp": 6.679999999999997,
+          "seed": 46
+        }
+      ],
+      "replicate_count": 5,
+      "replicate_seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "ties": 0,
+      "wins": 5
+    },
+    "outside_historical_pilot": {
+      "paired_ci95_pp": [
+        -1.4319999999999955,
+        3.51
+      ],
+      "paired_improvement_pp": 0.37000000000000144,
+      "per_seed_improvement_pp": [
+        {
+          "improvement_pp": 6.550000000000001,
+          "seed": 47
+        },
+        {
+          "improvement_pp": -1.5499999999999958,
+          "seed": 48
+        },
+        {
+          "improvement_pp": -1.1399999999999966,
+          "seed": 49
+        },
+        {
+          "improvement_pp": -0.550000000000006,
+          "seed": 50
+        },
+        {
+          "improvement_pp": -1.4599999999999946,
+          "seed": 51
+        }
+      ],
+      "replicate_count": 5,
+      "replicate_seeds": [
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "ties": 0,
+      "wins": 1
+    },
+    "previously_exposed": {
+      "paired_ci95_pp": [
+        1.0579750000000026,
+        5.771999999999999
+      ],
+      "paired_improvement_pp": 3.456,
+      "per_seed_improvement_pp": [
+        {
+          "improvement_pp": 7.189999999999996,
+          "seed": 42
+        },
+        {
+          "improvement_pp": 7.189999999999996,
+          "seed": 43
+        },
+        {
+          "improvement_pp": 6.05,
+          "seed": 44
+        },
+        {
+          "improvement_pp": 5.600000000000005,
+          "seed": 45
+        },
+        {
+          "improvement_pp": 6.679999999999997,
+          "seed": 46
+        },
+        {
+          "improvement_pp": 6.550000000000001,
+          "seed": 47
+        },
+        {
+          "improvement_pp": -1.5499999999999958,
+          "seed": 48
+        },
+        {
+          "improvement_pp": -1.1399999999999966,
+          "seed": 49
+        },
+        {
+          "improvement_pp": -0.550000000000006,
+          "seed": 50
+        },
+        {
+          "improvement_pp": -1.4599999999999946,
+          "seed": 51
+        }
+      ],
+      "replicate_count": 10,
+      "replicate_seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "ties": 0,
+      "wins": 6
+    },
+    "unexposed_relative_to_recorded_history": {
+      "paired_ci95_pp": null,
+      "paired_improvement_pp": null,
+      "per_seed_improvement_pp": [],
+      "replicate_count": 0,
+      "replicate_seeds": [],
+      "ties": 0,
+      "wins": 0
+    }
+  },
+  "uncertainty_scope": "Descriptive paired percentile bootstrap over algorithm seeds, conditional on the fixed dataset split and representation checkpoint. Does not include test-set, representation-training or dataset-to-dataset uncertainty."
+}
