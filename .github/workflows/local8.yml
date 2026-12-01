@@ -1,0 +1,30 @@
+name: Local8 research checks
+
+on:
+  push:
+    branches: [main, 'research/**']
+    paths: ['research/local8/**', '.gitattributes', '.github/workflows/local8.yml']
+  pull_request:
+    paths: ['research/local8/**', '.gitattributes', '.github/workflows/local8.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  method-and-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: research/local8/requirements.txt
+      - name: Install focused numerical dependencies
+        run: python -m pip install -r research/local8/requirements.txt
+      - name: Test method mathematics and evidence validation
+        run: python -m pytest research/local8/test_methods.py research/local8/test_verify_release.py --import-mode=importlib -q
+      - name: Verify frozen evidence and saved decisions
+        run: python research/local8/verify_release.py

@@ -1,0 +1,78 @@
+EXACT WHOLE-STRATUM COVERAGE AND SAMPLED FAR-FIELD MARGINALS
+Method derivation and claim boundary, 1 December 2026
+
+This note records the construction before interpreting its selector or confirmation outcomes. It contains no result or advancement claim and changes none of the earlier gates. The numerical core is methods.py; no new objective theorem or general accuracy guarantee is claimed.
+
+Estimator
+
+There are N target rows, an eligible candidate bank C, a fixed current selected set L, and a supplied partition G_1,...,G_J. Let n_j=|G_j| and
+
+ q_i=max_{s in L} K(i,s),
+ f_i(c)=[K(i,c)-q_i]_+,
+ Delta_c=(1/N) sum_i f_i(c),
+
+with K(i,c)=exp(-||x_i-x_c||^2). Features are already unit-normalized float64 rows. The neighborhood policy uses actual raw member means mu_j, never renormalized. For candidate c, B_c contains exactly eight WHOLE strata: its own stratum, then the seven other strata with largest computed exp(-2+2 x_c dot mu_j). Exact computed ties use group ID. This spherical affinity is a neighborhood-ranking policy, not the Euclidean RBF evaluated at an unnormalized centroid and not a certified support boundary.
+
+Cache the actual RBF entries for every (c,i) with i in a stratum of B_c. Its analytically known conditional contribution is
+
+ H_c=(1/N) sum_{j in B_c} sum_{i in G_j} f_i(c).
+
+Draw m_j rows S_j uniformly without replacement within each stratum, independently across strata, with mass weights n_j/(N m_j). The estimate is
+
+ Delta_hat_c=H_c + sum_{j not in B_c} [n_j/(N m_j)] sum_{i in S_j} f_i(c).
+
+The implementation may compute a shared candidate-by-sample kernel, then zero sampled contributions in B_c. This pays for sampled/near overlap rather than silently claiming free reuse. The own stratum is integrated in full; there is no separate singleton self correction or diagonal discount. The original full-population marginal, including self coverage, is preserved.
+
+Fixed-state unbiasedness and variance
+
+Hold c, L, the partition and neighborhood policy fixed independently of the probability sample. Since each stratum sample mean is unbiased for its population mean, E[Delta_hat_c]=Delta_c. This is the ordinary coefficient-one difference-estimator identity with h_i(c)=f_i(c)I{group(i) in B_c} and known population mean H_c.
+
+Let S^2_cj be the within-stratum finite-population variance of f_i(c), with denominator n_j-1. The ordinary raw mass-stratified estimator has
+
+ V_raw(c)=sum_j (n_j/N)^2 (1-m_j/n_j) S^2_cj/m_j.
+
+The proposed estimator has
+
+ V_local(c)=sum_{j not in B_c} (n_j/N)^2 (1-m_j/n_j) S^2_cj/m_j
+           =V_raw(c)-sum_{j in B_c} (n_j/N)^2 (1-m_j/n_j) S^2_cj/m_j.
+
+Singleton strata and census-sampled strata contribute zero. Every removed term is nonnegative. Thus integrating whole certainty strata weakly reduces EACH FIXED candidate's design variance at the SAME quotas; expanding a nested certainty set cannot increase that variance. This is a standard sampling consequence, not a new theorem. It does not compare against a cost-matched control that can afford more sampled rows.
+
+The guarantee also does NOT extend automatically to candidate contrasts. With a common target draw, their variance uses within-stratum variance of
+
+ f_i(c)I{j not in B_c} - f_i(d)I{j not in B_d}.
+
+Different certainty sets can remove covariance cancellation, so contrast variance can increase even when both individual variances decrease. Argmax choice, batch coverage shortfall and label accuracy need their own evidence. Reusing one sample while adapting L does not leave that sample independent of L; fixed-state unbiasedness cannot simply be asserted conditional on the resulting adaptive prefix. The sequential implementation is a corrected-gain heuristic, not necessarily one fixed sampled submodular objective with an inherited greedy approximation guarantee.
+
+Sparse implementation and actual cost
+
+For each stratum, batch the candidates whose certainty sets include it and compute that rectangular RBF block. Store flat candidate-row indices, target-column indices and kernel values. Recompute H from max(cached_K-q[column],0) with a candidate-row bincount. Recompute sampled far residuals using 128-target float64 chunks. q is a paid N-vector initialized from this method's L and updated using this method's OWN chosen facility after every choice, including the tenth. Full q is not a full candidate-by-population oracle and supplies no uncomputed candidate gains.
+
+Writing P=sum_c sum_{j in B_c} n_j and m=sum_j m_j, actual counted RBF entries for a ten-query batch are
+
+ N|L| + P + |C|m + 10N.
+
+Prototype ranking adds |C|J dot products of dimension d and member-mean construction reads Nd coordinates. The declared distance-equivalent proxy adds |C|J+N to the kernel count; it is an accounting proxy, not a FLOP or wall-time theorem. Near entries, sample entries and population updates are all charged even when pairs repeat. P is measured; eight strata need not equal eight percent of targets when cluster sizes differ. Retained sparse arrays scale with P, plus the sampled matrix, prototype data and q, rather than deliberately constructing a dense |C| by N audit table. All ordinary float64 sums and ties remain numerical, not interval-certified exact arithmetic.
+
+The cost scope is a conditional query with a supplied feature pool, candidate bank, partition and prior. Their original construction is separately timed. All eligible supplied candidates remain available; this does not expand the bank into every pool image. A full-table reference belongs only to independent evaluation. Useful resource/fidelity claims require the prospectively specified same-scope comparisons against honest cost-matched controls and full-target references.
+
+Primary context and project originality
+
+Known control/difference estimators and clustered approximations: Quiroz, Kohn, Villani and Tran, Speeding Up MCMC by Efficient Data Subsampling, JASA 2019.
+https://doi.org/10.1080/01621459.2018.1448827
+
+Cheaper staged submodular surrogates: Wei, Iyer and Bilmes, Fast Multi-stage Submodular Maximization, ICML 2014.
+https://proceedings.mlr.press/v32/wei14.html
+
+Sampled distance decisions and within/across-iteration reuse: Tiwari et al., BanditPAM++: Faster k-medoids Clustering, NeurIPS 2023. Its PAM-equivalence guarantees do not automatically apply here.
+https://proceedings.neurips.cc/paper_files/paper/2023/hash/e885e5bc6e13b9dd8f80bc5482b1fa2f-Abstract-Conference.html
+
+Unbiased kernel-sum control variates: Madan, Sharp, Williams, Museth and Levin, Stochastic Barnes-Hut Approximation for Fast Summation on the GPU, SIGGRAPH 2025. This establishes related fast-summation ideas; it does not establish our conditional coverage method or transfer its GPU results to this CPU implementation.
+https://arxiv.org/abs/2506.02219
+https://doi.org/10.1145/3721238.3730725
+
+Geometry plus Monte Carlo kernel approximation: Holmes, Gray and Isbell, Fast kernel conditional density estimation: A dual-tree Monte Carlo approach, Computational Statistics & Data Analysis 54(7), 1707-1718, 2010. Its conditional-density task differs from conditioning coverage on an existing selected set.
+https://faculty.cc.gatech.edu/~isbell/papers/COMSTA4589.pdf
+https://doi.org/10.1016/j.csda.2010.01.011
+
+Near/far integration, certainty strata, control variates and RBF caching are established ingredients. The scoped project adaptation is their precise use for incumbent-thresholded facility-location gains: whole own-stratum certainty, sparse group batches, explicit per-method prefix updates and prospective matched-cost validation. A useful method claim must follow actual fidelity and resource outcomes. This derivation alone establishes neither improved batch selection nor SOTA label efficiency, and no first-use claim is made.

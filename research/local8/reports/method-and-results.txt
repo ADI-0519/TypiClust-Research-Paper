@@ -1,0 +1,146 @@
+LOCAL8: METHOD, RESULTS AND LIMITATIONS
+Derived scientific extract of the frozen 1 December 2026 decision report.
+Original report bytes and their manifest are retained in the evidence archive.
+
+1. What was contributed
+For candidate c and current selected set L, conditional facility-location gain is
+Delta(c;L) = N^-1 sum_i [K(x_i,c)-q_i(L)]_+, with q_i=max_l K(x_i,l).
+K is the RBF of squared Euclidean distance between unit-normalized features.
+Local8 integrates eight whole target strata exactly: c's assigned cluster plus
+seven other clusters ranked by spherical affinities to their raw member means.
+The remaining contribution is estimated by weighted stratified sampling. All
+eligible supplied-bank candidates remain available; full-pool gains remain the
+target. The sparse implementation pays for near kernels, sampled kernels, full
+prior coverage, prototype ranking and all ten own-selection coverage updates.
+
+For fixed c,L independent of the probability sample, the estimator is unbiased
+in real arithmetic. At identical within-stratum quotas, exact integration removes
+nonnegative stratum terms from that candidate's design variance. This applies
+standard difference-estimator/stratified-sampling reasoning. It does not prove
+lower candidate-contrast variance, superiority to higher-budget controls, adaptive
+batch unbiasedness, exact greedy choices or a submodular approximation factor.
+The full derivation is in method-notes.txt; executable numerical
+core and six focused tests are in the release root.
+
+2. Prospective bounded evaluation
+Each cohort used three pool draws of 5,000 training embeddings, 100 supplied
+feature clusters and at most 500 typicality candidates. Two common prior sizes
+(10, 50), three target draws and three methods gave 54 saved 10-choice batches per
+cohort, including 18 primary batches. The target streams were shared within a
+draw. Controls received at least the primary declared feature-pair work proxy;
+they were raw and exact-self-corrected mass-stratified samplers. Dense and cached
+lazy full-target greedy used the same bank, priors, kernel engine and tie rules.
+All production batches/context were sealed before full reference audit tables.
+
+Rules, unchanged throughout these cohorts:
+* Mean first-step contrast MSE <=80% of the best control's mean MSE.
+* Mean new-batch incremental-coverage shortfall <=5%, maximum <=10%.
+* >=20% relative AND >=0.5 percentage-point mean deficit reduction against the
+  best aggregate coverage control, whose mean deficit must be positive.
+* Mean kernel/proxy work <=50% of full reference work; mean cold query time
+  below BOTH dense and cached-lazy exact references.
+These are engineering rules, not hypothesis tests or formal error guarantees.
+
+Geometry                 m   Mean gap Max gap Kernel% Lazy speed Result
+CIFAR-100 / DINOv2       256   2.29%   6.30%  20.66%  1.90x  PASS
+CIFAR-100 / DINOv2       256   2.52%   6.49%  20.78%  1.83x  PASS
+CIFAR-10 / SimCLR        256   3.70%  13.36%  20.41%  2.31x  FAIL
+CIFAR-10 / SimCLR        512   1.10%   3.79%  25.25%  2.00x  PASS
+CIFAR-100 / DINOv2       512   0.81%   3.54%  25.39%  1.89x  PASS
+
+Shortfall is (reference NEW-batch increment - method NEW-batch increment) divided
+by that reference increment, retaining negative values. It is not label accuracy,
+loss in the whole objective, or a gap to a global optimum. Means average saved
+contexts/draws equally. Ratios are descriptive, with no confidence-bound claim.
+
+The m256 CIFAR-10 portability study FAILED the maximum-gap rule (13.36%). That
+result is preserved. Before fresh inputs 122-127 were generated, one subsequent
+preset was fixed: keep the method/r8/gates, double sampled targets to 512, and test
+both feature packages. C10 used 122-124 and C100 used 125-127 with fresh streams.
+Both final cohorts passed; worst gaps were 3.79% and 3.54%. This supports the 512
+preset in these two packages and does not retroactively pass the 256 preset.
+Changing pools between presets prevents attributing all improvement to m alone.
+
+3. Quality versus actual time
+The cost-matched samplers were faster than Local8, with worse fidelity:
+CIFAR-10 / SimCLR: local8_mass: mean gap 1.10%, mean cold query 119.83 ms.
+CIFAR-10 / SimCLR: costmatched_self_mass: mean gap 4.54%, mean cold query 79.00 ms.
+CIFAR-10 / SimCLR: costmatched_raw_mass: mean gap 4.26%, mean cold query 77.28 ms.
+CIFAR-100 / DINOv2: local8_mass: mean gap 0.81%, mean cold query 93.72 ms.
+CIFAR-100 / DINOv2: costmatched_self_mass: mean gap 5.92%, mean cold query 63.33 ms.
+CIFAR-100 / DINOv2: costmatched_raw_mass: mean gap 8.93%, mean cold query 63.22 ms.
+Thus Local8 is not claimed to be the fastest selector. Its final demonstrated
+tradeoff is roughly 75% fewer RBF evaluations and 1.89-2.00x lower mean query time
+than same-bank full-target cached-lazy greedy, with mean added-coverage shortfall
+of 0.81-1.10%. MSE reductions against the best respective controls were 69.07% and
+91.94%. Kernel counts are actual charged entries, including recomputed overlaps;
+the separate prototype/member-mean proxy is not a FLOP measure.
+
+A separate balanced-order m256 C100 stress panel used fresh target streams and
+stronger self-corrected samplers with 1536/2048 targets. Local8 averaged 1.96% gap
+in 82.56 ms; self1536 averaged 5.19% in 77.94 ms (a speed/quality tradeoff). Self2048
+averaged 3.83% in 103.39 ms: Local8 had 48.99% less mean coverage deficit and 20.15%
+less mean time in that panel. This was a comparison, not a new pass/fail gate.
+
+Query scope starts with given normalized features, candidate bank and partition.
+Sampling, validation, near-group construction, kernels, copies and own updates
+count. Prior/bank construction and embedding extraction are excluded for all
+methods; no encoder/training/end-to-end speed or GPU speedup is claimed. Timing
+used eight CPU threads, one bounded worker at a time, and checked process affinity.
+Final-preset timing used a fixed primary-first execution order; it did not flush
+hardware caches. "Cold" means rebuilding each query's method state. The separate
+m256 stress panel balanced method order. These small-pool descriptive timings
+support this implementation's measured tradeoff, not a universal speed ratio.
+
+4. Classifier evidence: keep the two experiments separate
+The ORIGINAL CV result remains: seven methods x 20 seeds x 2 feature packages = 280
+CIFAR-10 trajectories. At ten labels, refinement versus LOCAL TPCRP was +3.49 pp
+with SimCLR (paired-bootstrap 95% CI 1.84-5.11) and +3.42 pp with DINOv2. This is a
+local-baseline comparison; stronger/simple centroid controls limit a claim that
+the refinement itself is superior to strong alternatives.
+
+The NEW frozen 1NN replay used the existing m256 C100 confirmation selections,
+not the 512 preset. All 60 nearest-ID vectors (120,000 predictions) were sealed
+before semantic CIFAR-100 TRAIN-label decoding. It used three 2000-query training
+development sets disjoint from their own 5000-row pools; no official test inputs.
+Mean accuracy deficits versus same-bank full greedy were 0.20 pp at 20 total labels
+and 0.3444 pp at 60; worst individual deficits 0.75 pp and 1.40 pp. It passed preset
+descriptive margins (mean <= 1 pp / worst <= 3 pp). Shared/nested draws are correlated.
+No formal noninferiority, accuracy improvement or m512 accuracy claim is made.
+
+5. Prior art and originality boundary
+OneBatchPAM (AAAI 2025) already diagnoses preference for sampled reference targets
+and uses diagonal debiasing. BanditPAM++ (NeurIPS 2023) already accelerates sampled
+medoid decisions with reuse/caching. MultGreed (ICML 2014) already uses inexpensive
+staged submodular surrogates. Stratification, certainty strata, control variates
+and near/far integration are established. Our contribution is this precise
+conditional-gain adaptation, sparse implementation, failure analysis and checked
+empirical tradeoff. No literature search proves absence of an identical method.
+Superiority to optimized external algorithms has not been measured. In particular,
+native BanditPAM changes candidate/warm-start/float contracts unless adapted; the
+same-engine exact references and matched samplers are not a SOTA baseline suite.
+
+Primary references:
+TypiClust, ICML 2022: https://proceedings.mlr.press/v162/hacohen22a.html
+OneBatchPAM: https://arxiv.org/html/2501.19285v1
+BanditPAM++: https://proceedings.neurips.cc/paper_files/paper/2023/hash/e885e5bc6e13b9dd8f80bc5482b1fa2f-Abstract-Conference.html
+MultGreed: https://proceedings.mlr.press/v32/wei14.html
+Quiroz et al., JASA 2019: https://doi.org/10.1080/01621459.2018.1448827
+Madan et al., SIGGRAPH 2025: https://arxiv.org/abs/2506.02219
+
+6. Verification and completion
+Five acquisition cohorts and the stronger-control panel were independently
+replayed with 18,628 numerical/manifest checks, 324 saved batch archives
+and 3,960 fixed choices. Each audit passed even where the SCIENTIFIC gate failed.
+The separate 1NN audit recomputed all 120,000 nearest IDs. Original-output hashes
+were rechecked before this export. New worker self-checks passed 4+13 per feature
+package; the method's six focused tests and earlier 13 progression checks passed.
+Sources, plans, banks, byte hashes, all outcomes and audits are retained. One C100
+input launch failed before inputs due a binding-publication race; its guard and
+stderr are retained, the atomic-write fix is documented, and only an explicitly
+corrected launch ran. No outcome-driven automatic repeat occurred.
+
+All planned final pilots and audits are complete. No training or long campaign
+is running on behalf of this extension. A larger accuracy or external-baseline
+claim would be a different study; that larger claim is outside the present study. Three pool draws per package remain a pilot limitation;
+within-cohort target draws are not independent datasets, and pools can overlap.

@@ -1,0 +1,2 @@
+# Evidence manifests bind exact bytes, including line endings, on every platform.
+research/local8/** -text whitespace=cr-at-eol

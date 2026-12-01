@@ -2,6 +2,21 @@
 
 Reproduction and extension of **TypiClust / TPCRP** for low-budget active learning on **CIFAR-10**, including a custom modification: **`tpcrp_ccfl`**.
 
+## Independent research extension: Local8
+
+[Local8: efficient conditional coverage](research/local8/README.md) extends this
+project with exact local-stratum contributions and a sampled far-field remainder.
+The release contains the numerical implementation, focused mathematical tests,
+the derivation, frozen evidence and a portable integrity/decision verifier.
+
+Fresh 512-target pilots on CIFAR-10/SimCLR and CIFAR-100/DINOv2 used approximately
+25% of full-reference kernel work, with 1.10% and 0.81% mean shortfall in added
+coverage and 2.00x and 1.89x CPU query speedups against same-bank cached-lazy greedy.
+These are supplied-bank query measurements. The earlier 256-target portability
+failure is preserved, and the new coverage results are separate from classifier
+accuracy results. See the [research report](research/local8/reports/method-and-results.txt)
+for the full scope, controls and limitations.
+
 This project was built for coursework focused on:
 - implementing TPCRP from the paper,
 - reproducing core experimental comparisons,

@@ -14,3 +14,6 @@ results/protocol_v2*/
 results/study_*/
 results/tracking/
 data/
+
+# Historical local experiment workspace; curated immutable evidence is in research/local8/.
+research/typiclust_frontier_*/
