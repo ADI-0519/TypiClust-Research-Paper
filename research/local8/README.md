@@ -19,8 +19,9 @@ appropriate Python environment, then run:
 
 ```sh
 python -m pip install -r research/local8/requirements.txt
-python -m pytest research/local8/test_methods.py
+python -m pytest research/local8 --import-mode=importlib
 python research/local8/verify_release.py
+python research/local8/verify_m512_release.py
 ```
 
 The six focused tests use small generated populations and require no dataset,
@@ -33,6 +34,8 @@ The release verifier checks packaged hashes and recomputes the four engineering
 decisions from saved experimental records. It does not regenerate embeddings,
 rerun acquisition or repeat the original numerical audits. The archived audit
 checkers and receipts document those earlier independent recomputations.
+The separate m512 verifier checks the downstream addendum's packaged evidence and
+recorded decisions; its scope likewise excludes a new numerical geometry replay.
 
 ## Method
 
@@ -169,6 +172,87 @@ Final-preset method order was fixed, and hardware caches were not flushed;
 establish end-to-end training speedup, GPU speedup or superiority to optimized
 external selection libraries.
 
+## Final-preset downstream validation — 5 December 2026
+
+The final **512-target preset** was evaluated with a fixed 1-nearest-neighbor
+classifier using its already sealed acquisition batches. The
+[protocol](./m512/PROTOCOL.txt), [input plan](./m512/plan.json), worker and auditor
+were committed in
+[`c7fb12d`](https://github.com/ADI-0519/TypiClust-Research-Paper/commit/c7fb12df84de365ad2f0814609424ef8739bf99f)
+and pushed **before the downstream outcomes were generated**. No acquisition
+method, sampling budget or acceptance margin was changed in this follow-up.
+
+For CIFAR-10/SimCLR, the pool seeds were 122–124; for CIFAR-100/DINOv2, 125–127.
+Each pool had 2,000 training-development queries disjoint from its 5,000-row
+acquisition pool. Common priors of 10 or 50 labels plus each method's ten choices
+gave total label budgets of 20 or 60. Three target draws were nested within each
+pool and prior. The comparison included Local8, full-target greedy, and the
+strongest aggregate **coverage** control fixed by the earlier label-free study:
+raw mass-stratified sampling for CIFAR-10 and exact-self-corrected sampling for
+CIFAR-100. Controls were selected without downstream accuracy outcomes.
+
+Float64 row-normalized squared Euclidean distance defined the classifier;
+computed exact ties used the smallest global reference ID. All **84 nearest-ID
+vectors (168,000 scheduled predictions)** were saved and hashed before decoding
+any training-label file. An independent auditor, without importing the replay
+worker, recomputed every nearest ID before its own label decoding and reproduced
+the paired contingency counts, decisions and pool summaries. It also verified
+the 134 original artifacts of the two source acquisition cohorts before and
+after the audit.
+
+| Feature package | Total labels | Mean accuracy deficit vs full greedy (pp) | Worst saved Local8 deficit (pp) |
+| --- | ---: | ---: | ---: |
+| CIFAR-10 / SimCLR | 20 | +0.272 | 1.90 |
+| CIFAR-10 / SimCLR | 60 | +0.083 | 0.60 |
+| CIFAR-100 / DINOv2 | 20 | −0.161 | 0.40 |
+| CIFAR-100 / DINOv2 | 60 | −0.061 | 0.60 |
+
+Deficit means `full-greedy accuracy − Local8 accuracy`; negative values are
+retained. Each mean averages the nine saved Local8 batches in that feature
+package and label-budget setting. **All four descriptive preservation screens
+passed** the unchanged margins: mean deficit at most **1 percentage point** and
+worst saved deficit at most **3 points**. The nine batches share three pool draws
+and their development queries; they are not nine independent datasets.
+
+These results support descriptive preservation of this fixed evaluator's
+performance in the measured development setting. They do not establish a general
+accuracy improvement, formal statistical noninferiority, or performance on an
+untouched official test set. No encoder inference, classifier training or new
+acquisition was performed. This addendum closes the final-preset downstream
+evaluation gap while preserving the earlier m256 studies and their outcomes.
+
+The [downstream report](./reports/m512-downstream-results.txt),
+[accuracy summary](./reports/m512-accuracy-summary.csv),
+[pool-level results](./reports/m512-pool-results.csv) and
+[figure](./reports/m512-downstream-results.png) retain the quantitative details.
+The [addendum manifest](./m512-evidence-manifest.json) binds the public files and
+[downstream evidence archive](./evidence/m512-downstream.zip).
+
+### Numerical replay with the identified inputs
+
+The [replay worker](./downstream.py) and
+[independent numerical auditor](./audit_downstream.py) accept an explicit input
+plan. Full replay requires both original training-feature caches, training-label
+files and sealed selection artifacts matching their declared hashes. The
+published plan preserves historical input paths: make a separate rebound copy
+for your local inputs and use a new output directory, leaving the recorded plan
+and results unchanged. For example:
+
+```sh
+python research/local8/downstream.py --plan /path/to/rebound-plan.json --output /path/to/new-run
+python research/local8/audit_downstream.py --plan /path/to/rebound-plan.json --run /path/to/new-run
+```
+
+The worker refuses to replace an existing replay; the auditor writes an exclusive
+receipt and does not modify production files. Keep any redirected audit console
+log outside the production run directory. The data-free tests and offline
+addendum verification do not require these larger inputs:
+
+```sh
+python -m pytest research/local8 --import-mode=importlib
+python research/local8/verify_m512_release.py
+```
+
 ## Evidence and reproducibility
 
 | Release item | Purpose |
@@ -179,9 +263,14 @@ external selection libraries.
 | [sampling_methods.py](./sampling_methods.py) | Frozen ordinary and exact-self-corrected sampling controls. |
 | [requirements.txt](./requirements.txt) | Verified runtime dependency versions. |
 | [verify_release.py](./verify_release.py) | Packaged hash checks and saved-record gate verification. |
+| [downstream.py](./downstream.py) | Fixed m512 training-development replay with a predecode nearest-ID seal. |
+| [audit_downstream.py](./audit_downstream.py) | Independent full-matrix numerical replay and count/decision checks. |
+| [verify_m512_release.py](./verify_m512_release.py) | Offline integrity and saved-decision checks for the m512 addendum. |
 | [reports/](./reports/) | Method derivation, scientific report, numeric results and figure. |
 | [release-manifest.json](./release-manifest.json) | Release hashes and evidence bindings. |
 | [raw-evidence.zip](./evidence/raw-evidence.zip) | Hash-preserved original sources, plans, prepared banks, saved records and audit receipts. |
+| [m512-evidence-manifest.json](./m512-evidence-manifest.json) | m512 downstream addendum hashes and evidence bindings. |
+| [m512-downstream.zip](./evidence/m512-downstream.zip) | Frozen final-preset replay, sealed vectors and independent audit receipt. |
 
 The archive retains the historical layout for seven final evidence panels:
 five acquisition cohorts, a stronger-control timing panel and a separate
@@ -199,8 +288,10 @@ statistical generalization.
 
 A separate frozen replay evaluated the **256-target CIFAR-100** selections using
 1-nearest-neighbor classification on training development rows, without official
-test inputs. It supports that configuration's descriptive downstream comparison;
-it does not establish classifier accuracy for the final 512-target preset.
+test inputs. That historical result remains specific to m256. The independently
+audited **m512** development replay above supplies the corresponding evidence for
+the final preset in both feature packages; these are separate studies, not a
+transfer of the m256 classifier result to a different configuration.
 
 The project also contains an earlier TypiClust reproduction and facility-location
 refinement study: seven methods, 20 paired seeds and two frozen representations,
