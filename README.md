@@ -17,6 +17,14 @@ failure is preserved, and the new coverage results are separate from classifier
 accuracy results. See the [research report](research/local8/reports/method-and-results.txt)
 for the full scope, controls and limitations.
 
+The final preset also passed a frozen 1-nearest-neighbour development replay on
+both feature packages at 20 and 60 total labels. Its largest observed mean
+accuracy deficit against same-bank greedy was 0.2722 percentage points. The
+[downstream addendum](research/local8/reports/m512-downstream-results.txt) includes
+the committed protocol, all four descriptive screens, per-pool results and an
+independent audit of 168,000 nearest-reference predictions. These are development
+readout measurements rather than a claim of general classifier noninferiority.
+
 This project was built for coursework focused on:
 - implementing TPCRP from the paper,
 - reproducing core experimental comparisons,

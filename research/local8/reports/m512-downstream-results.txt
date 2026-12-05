@@ -1,0 +1,96 @@
+FINAL LOCAL8 m512: FROZEN DOWNSTREAM DEVELOPMENT REPLAY
+Audited research addendum, 5 December 2026
+
+Question and completion
+The earlier computational study established conditional-coverage fidelity and
+query efficiency, while its downstream replay covered the older m256 preset.
+This addendum evaluates the actual final m512 selections with a fixed 1-nearest-
+neighbour readout. All four prewritten descriptive screens passed. The independent
+numerical checker recomputed all 84 nearest-reference vectors / 168,000 scheduled
+predictions and every paired correctness count, with zero errors.
+
+Dataset   Labels Local8 acc Full ref acc Mean deficit pp Worst vector pp
+cifar10    20  65.9278%  66.2000%   +0.2722    1.90
+cifar10    60  73.6833%  73.7667%   +0.0833    0.60
+cifar100   20  16.2778%  16.1167%   -0.1611    0.40
+cifar100   60  42.6611%  42.6000%   -0.0611    0.60
+
+Deficit means full-reference accuracy minus Local8 accuracy. Positive is worse;
+negative is better. The largest observed mean deficit is 0.2722 percentage points
+(conservatively <=0.28 pp). The worst individual saved-vector deficit is 1.90 pp.
+Small negative CIFAR-100 averages do not establish an accuracy improvement: pool
+seeds 125/126 have positive deficits, while seed 127 drives the negative average.
+
+Design fixed before label outcomes
+Protocol commit: c7fb12df84de365ad2f0814609424ef8739bf99f
+Plan SHA256: ff257175d95c33a9b49fc19c03525fe8b5fe58f326b3e2b01b387636e969a988
+The protocol and tested evaluators were committed and pushed before this run.
+CIFAR-10 / SimCLR uses frozen pool seeds 122-124 and the previously selected raw
+mass-stratified coverage control. CIFAR-100 / DINOv2 uses seeds 125-127 and the
+self-corrected coverage control. These are fixed coverage-selected comparators,
+not baselines selected for highest classifier accuracy after seeing outcomes.
+
+Each 5,000-row pool is the sorted first 5,000 entries of the seed's permutation
+of 50,000 training IDs; development queries are the sorted next 2,000 entries.
+Query rows are excluded from their own acquisition pool. Two common prior sizes
+(10, 50) plus each method's own ten saved choices give 20/60 total labels.
+Each of six contexts/package has 3 Local8 draws, 3 fixed-control draws and 1 exact
+reference. There are 42 vectors/package, 84 total. No new acquisition, hyperparameter
+search, classifier fitting, encoder inference or official-test access occurred.
+
+Features are independently row-normalized in float64 using max(norm, 1e-12), then
+compared by squared Euclidean distance. Exact ties resolve to the smallest global
+selected training ID. All 84 nearest-ID vectors and split records were saved,
+hashed and sealed before either dataset's training pickles were decoded. The
+independent auditor used its own full-distance implementation and completed all
+geometry before its own label decode; it did not import the production evaluator.
+
+The unchanged prospective screen required mean Local8 accuracy deficit <=1 pp
+and worst saved-vector deficit <=3 pp, separately for each dataset and total label
+budget. Integer paired counts and Fraction arithmetic define the decisions.
+Negative deficits remain included. No p-values or formal noninferiority claim.
+
+Scientific unit and limits
+There are THREE pool draws per feature package. Three nested target draws within
+a pool share its development queries; they are not independent datasets or nine
+independent experimental seeds. Reported means weight the pool draws equally.
+Pool draws can overlap. Training labels and feature representations were used in
+earlier project work; these are development comparisons, not globally untouched
+official-test estimates. This evaluator-specific result does not establish
+preservation for linear heads, fine-tuning, other kernels or unseen distributions.
+
+Combined contribution
+The existing m512 computational pilots used about 25% of full-reference kernel
+work, with 1.89-2.00x mean CPU query speedup versus same-bank cached-lazy greedy
+and 0.81-1.10% mean added-coverage shortfall. This new evidence connects that exact
+preset to observed fixed 1-NN development behaviour. It does not change historical
+gates or turn the earlier m256 portability failure into a pass.
+The contribution remains an analysed and implemented conditional-coverage
+adaptation of established certainty-stratum and sampling ideas, with controlled
+validation. It is not a first-use theorem, SOTA accuracy or universal speed claim.
+
+Evidence and verification
+Production elapsed seconds: 3.109
+Independent numerical audit elapsed seconds: 1.953
+Original production files rechecked: 92
+Earlier acquisition artifacts rechecked: 134
+Actual input byte hashes rechecked: 20
+Native worker exit 0; eight owned logical CPUs; 120-second internal limit with
+140-second external termination and 150-second envelope; no retry was needed.
+The original implementation, inputs, saved acquisitions and old evidence archive
+remain byte-bound. Offline publication verification checks byte integrity and
+saved arithmetic; rerunning geometry requires the identified large feature files.
+
+Files
+m512-accuracy-summary.csv: both methods' means and worst individual deficits.
+m512-pool-results.csv: all 24 pool/budget/method summaries, with nested draws explicit.
+m512-records.csv: all 84 paired correctness/disagreement records.
+m512-downstream-results.png: per-pool means and aggregate descriptive means.
+../m512/PROTOCOL.txt and plan.json: fixed prospective design and input/source pins.
+../evidence/m512-downstream.zip: original run, numerical audit, plan and sources.
+../m512-evidence-manifest.json: packaged byte identities.
+
+Methodological context
+TypiClust: https://proceedings.mlr.press/v162/hacohen22a.html
+OneBatchPAM: https://arxiv.org/html/2501.19285v1
+BanditPAM++: https://proceedings.neurips.cc/paper_files/paper/2023/hash/e885e5bc6e13b9dd8f80bc5482b1fa2f-Abstract-Conference.html
