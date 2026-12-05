@@ -1,0 +1,60 @@
+FROZEN m512 DOWNSTREAM VALIDATION PROTOCOL
+Specified before evaluating the final preset's development-label outcomes.
+
+Question
+Do the saved final Local8 m512 selections preserve fixed 1-nearest-neighbour
+accuracy relative to the same-bank full-target greedy selections, on training
+development rows excluded from each acquisition pool?
+
+Inputs and design
+The adjacent plan.json pins all feature caches, saved selections and their
+independent audits, prepared candidate banks, prior histories, training-label
+files and executable sources. Its historical local paths require explicit
+rebinding on another machine; the CLI accepts an explicit plan and output path.
+Large feature caches and raw training pickles are not part of this release.
+
+CIFAR-10 / SimCLR: pool seeds122-124, fixed raw mass-stratified control.
+CIFAR-100 / DINOv2: pool seeds125-127, fixed self-corrected control.
+Controls were chosen from the previous coverage results, before these classifier
+outcomes; they are not claimed to be the strongest accuracy baselines.
+
+For each seed use the sorted first5000 IDs of default_rng(seed).permutation(50000)
+as the acquisition pool and the sorted next2000 IDs as development queries.
+Verify these pool IDs against the frozen candidate bank. Each prior contains
+10 or50 saved full-greedy choices, followed by each method's own10 saved choices.
+Thus evaluation budgets are20 and60 total labels.
+
+Each of six contexts/package has three Local8 target draws, three fixed-control
+draws and one exact reference:42 vectors/package,84 total,168000 scheduled
+nearest-reference predictions. Draws within a pool reuse queries and are nested;
+the scientific units are three pool draws per feature package, not nine datasets.
+No new acquisition, hyperparameter search, encoder inference or classifier fitting.
+
+Readout and label barrier
+Normalize selected/query feature rows independently in float64 with epsilon1e-12.
+Use squared Euclidean distance and resolve exact ties by smallest global selected
+training ID. Write and hash all84 nearest-ID vectors and split records before
+decoding either dataset's training-label pickles. A second implementation must
+recompute all geometry before its own label decode, then check paired counts.
+
+Decisions fixed before outcomes
+Retain negative accuracy deficits. Separately for each feature package and total
+label budget20/60, require mean Local8 accuracy deficit <=1 percentage point and
+worst individual saved-vector deficit <=3 points relative to its full reference.
+Use exact integer/Fraction arithmetic and retain all outcomes. Report per-pool
+means and fixed-control outcomes as well as aggregates. This is a descriptive
+engineering screen, not a statistical noninferiority test or accuracy guarantee.
+
+Resources and stop
+One owned production execution, eight CPU threads,120-second internal limit,
+140-second forced termination and150-second outer envelope, no automatic retry.
+The independent numerical audit has its own120-second cap. An infrastructure
+failure before outcomes may be corrected explicitly and must remain documented;
+an adverse scientific outcome does not authorize retuning or replacing seeds.
+
+Interpretation
+Training labels and embeddings have been used in previous project work; these
+development queries are not a globally untouched official test set. Pool draws
+can overlap across seeds. A pass supports this frozen1NN readout and preset only,
+not preservation for linear heads, fine-tuning, other datasets or future draws.
+The computational contribution and its historical decisions remain unchanged.

@@ -25,6 +25,6 @@ jobs:
       - name: Install focused numerical dependencies
         run: python -m pip install -r research/local8/requirements.txt
       - name: Test method mathematics and evidence validation
-        run: python -m pytest research/local8/test_methods.py research/local8/test_verify_release.py --import-mode=importlib -q
+        run: python -m pytest research/local8/test_methods.py research/local8/test_verify_release.py research/local8/test_downstream.py research/local8/test_audit_downstream.py --import-mode=importlib -q
       - name: Verify frozen evidence and saved decisions
         run: python research/local8/verify_release.py
